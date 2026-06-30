@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__claude_ai_Claude_Code_Remote__add_repo"
+    ]
+  }
+}
