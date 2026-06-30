@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import type { Question } from '../types'
 import { setQuestionStatus } from '../lib/progress'
-import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion } from '../lib/utils'
+import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 
 type Props = {
@@ -150,21 +150,31 @@ export default function ExamMode({ questions, examCode }: Props) {
 
         <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
 
-        <div className="space-y-2">
-          {Object.entries(q.options ?? {}).map(([letter, text]) => (
-            <button
-              key={letter}
-              onClick={() => selectAnswer(letter)}
-              className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors ${
-                ans.selected === letter
-                  ? 'bg-blue-50 border-blue-500 text-blue-900 font-medium'
-                  : 'bg-gray-50 border-gray-200 hover:border-blue-300 text-gray-800'
-              }`}
-            >
-              <span className="font-semibold mr-2">{letter}.</span>{text}
-            </button>
-          ))}
-        </div>
+        {isVisualQuestion(q.options) ? (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-1">
+            <p className="font-semibold">Visual / drag-and-drop question</p>
+            <p className="text-amber-700">Can't be answered here. This question will be counted as skipped.</p>
+            <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
+              View on ExamTopics →
+            </a>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {Object.entries(q.options).map(([letter, text]) => (
+              <button
+                key={letter}
+                onClick={() => selectAnswer(letter)}
+                className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors ${
+                  ans.selected === letter
+                    ? 'bg-blue-50 border-blue-500 text-blue-900 font-medium'
+                    : 'bg-gray-50 border-gray-200 hover:border-blue-300 text-gray-800'
+                }`}
+              >
+                <span className="font-semibold mr-2">{letter}.</span>{text}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Navigation + question map */}
@@ -430,21 +440,30 @@ function ReviewScreen({ queue, answers, reviewIndex, setReviewIndex, onRestart }
 
         <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
 
-        <div className="space-y-2">
-          {Object.entries(q.options ?? {}).map(([letter, text]) => {
-            let cls = 'w-full text-left px-4 py-3 rounded-lg border text-sm '
-            if (letter === q.most_voted) cls += 'bg-green-50 border-green-500 text-green-900 font-medium'
-            else if (letter === a.selected && !isCorrect) cls += 'bg-red-50 border-red-400 text-red-800'
-            else cls += 'bg-gray-50 border-gray-200 text-gray-500'
-            return (
-              <div key={letter} className={cls}>
-                <span className="font-semibold mr-2">{letter}.</span>{text}
-                {letter === q.most_voted && <span className="ml-2 text-xs text-green-700 font-semibold">✓ Correct</span>}
-                {letter === a.selected && !isCorrect && <span className="ml-2 text-xs text-red-600 font-semibold">✗ Your answer</span>}
-              </div>
-            )
-          })}
-        </div>
+        {isVisualQuestion(q.options) ? (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-1">
+            <p className="font-semibold">Visual / drag-and-drop question</p>
+            <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
+              View on ExamTopics →
+            </a>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {Object.entries(q.options).map(([letter, text]) => {
+              let cls = 'w-full text-left px-4 py-3 rounded-lg border text-sm '
+              if (letter === q.most_voted) cls += 'bg-green-50 border-green-500 text-green-900 font-medium'
+              else if (letter === a.selected && !isCorrect) cls += 'bg-red-50 border-red-400 text-red-800'
+              else cls += 'bg-gray-50 border-gray-200 text-gray-500'
+              return (
+                <div key={letter} className={cls}>
+                  <span className="font-semibold mr-2">{letter}.</span>{text}
+                  {letter === q.most_voted && <span className="ml-2 text-xs text-green-700 font-semibold">✓ Correct</span>}
+                  {letter === a.selected && !isCorrect && <span className="ml-2 text-xs text-red-600 font-semibold">✗ Your answer</span>}
+                </div>
+              )
+            })}
+          </div>
+        )}
 
         <div>
           <h3 className="text-sm font-semibold text-gray-700 mb-2">Community Discussion</h3>

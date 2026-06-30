@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import type { Question, Status } from '../types'
 import { getProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
-import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion } from '../lib/utils'
+import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 
 type Props = {
@@ -62,6 +62,7 @@ export default function QuizMode({ questions, examCode, initialFilter = 'all' }:
   const qNum = parseQuestionNumber(q.question_no)
   const totalVotes = Object.values(q.vote_counts ?? {}).reduce((s, v) => s + Number(v), 0)
   const currentStatus = (progress as ReturnType<typeof getProgress>)[q.url]?.status ?? 'unseen'
+  const visual = isVisualQuestion(q.options)
 
   function handleSelect(letter: string) {
     if (revealed) return
@@ -141,41 +142,51 @@ export default function QuizMode({ questions, examCode, initialFilter = 'all' }:
         <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
 
         {/* Options */}
-        <div className="space-y-2">
-          {Object.entries(q.options ?? {}).map(([letter, text]) => {
-            let style =
-              'w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors '
-            if (!revealed) {
-              style +=
-                selected === letter
-                  ? 'bg-blue-50 border-blue-500 text-blue-900 font-medium'
-                  : 'bg-gray-50 border-gray-200 hover:border-blue-300 text-gray-800 cursor-pointer'
-            } else {
-              if (letter === q.most_voted) {
-                style += 'bg-green-50 border-green-500 text-green-900 font-medium'
-              } else if (letter === selected && letter !== q.most_voted) {
-                style += 'bg-red-50 border-red-400 text-red-800'
+        {visual ? (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-2">
+            <p className="font-semibold">Visual / drag-and-drop question</p>
+            <p className="text-amber-700">The answer requires an image that can't be shown here. See the discussion below or view the original.</p>
+            <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
+              View on ExamTopics →
+            </a>
+          </div>
+        ) : (
+          <div className="space-y-2">
+            {Object.entries(q.options).map(([letter, text]) => {
+              let style =
+                'w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors '
+              if (!revealed) {
+                style +=
+                  selected === letter
+                    ? 'bg-blue-50 border-blue-500 text-blue-900 font-medium'
+                    : 'bg-gray-50 border-gray-200 hover:border-blue-300 text-gray-800 cursor-pointer'
               } else {
-                style += 'bg-gray-50 border-gray-200 text-gray-500'
+                if (letter === q.most_voted) {
+                  style += 'bg-green-50 border-green-500 text-green-900 font-medium'
+                } else if (letter === selected && letter !== q.most_voted) {
+                  style += 'bg-red-50 border-red-400 text-red-800'
+                } else {
+                  style += 'bg-gray-50 border-gray-200 text-gray-500'
+                }
               }
-            }
-            return (
-              <button key={letter} className={style} onClick={() => handleSelect(letter)}>
-                <span className="font-semibold mr-2">{letter}.</span>
-                {text}
-              </button>
-            )
-          })}
-        </div>
+              return (
+                <button key={letter} className={style} onClick={() => handleSelect(letter)}>
+                  <span className="font-semibold mr-2">{letter}.</span>
+                  {text}
+                </button>
+              )
+            })}
+          </div>
+        )}
 
         {/* Reveal / Next */}
         {!revealed ? (
           <button
-            onClick={handleReveal}
-            disabled={!selected}
+            onClick={visual ? () => setRevealed(true) : handleReveal}
+            disabled={!visual && !selected}
             className="w-full py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-sm disabled:opacity-40 hover:bg-blue-700 transition-colors"
           >
-            Reveal Answer
+            {visual ? 'Show Discussion' : 'Reveal Answer'}
           </button>
         ) : (
           <div className="space-y-4">

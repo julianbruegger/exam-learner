@@ -34,10 +34,19 @@ export function getTopicList(questions: Question[]): number[] {
 }
 
 export function cleanQuestion(question: string, options: Record<string, string>): string {
+  let text = question.replace(/^(HOTSPOT|DRAG AND DROP|DRAG)\s*[-–]\s*/i, '').trim()
+
   const optionA = options['A']
   if (optionA) {
-    const idx = question.indexOf(' A. ' + optionA)
-    if (idx !== -1) return question.slice(0, idx).trim()
+    const idx = text.indexOf(' A. ' + optionA)
+    if (idx !== -1) return text.slice(0, idx).trim()
   }
-  return question.replace(/\s+Show Suggested Answer\s*$/i, '').trim()
+
+  text = text.replace(/\s+(Hot Area|Drag and drop|Required Answer Area)\s*:.*$/i, '').trim()
+  text = text.replace(/\s+Show Suggested Answer\s*$/i, '').trim()
+  return text
+}
+
+export function isVisualQuestion(options: Record<string, string>): boolean {
+  return Object.keys(options).length === 0
 }
