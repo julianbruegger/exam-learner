@@ -1,0 +1,17 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# Astro cache
+.astro/
+
+# environment — set PUBLIC_SITE_PASSWORD in your hosting dashboard instead
+.env
+.env.local
+.env.*.local
+
+# OS
+.DS_Store
+Thumbs.db

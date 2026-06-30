@@ -1,0 +1,21 @@
+export type ExamMeta = {
+  code: string       // URL slug, e.g. "sc-100"
+  label: string      // display label, e.g. "SC-100"
+  name: string       // full exam name
+  provider: string   // e.g. "microsoft"
+}
+
+export const EXAMS: ExamMeta[] = [
+  {
+    code: 'sc-100',
+    label: 'SC-100',
+    name: 'Microsoft Cybersecurity Architect',
+    provider: 'microsoft',
+  },
+  {
+    code: 'az-400',
+    label: 'AZ-400',
+    name: 'Azure DevOps Engineer Expert',
+    provider: 'microsoft',
+  },
+]

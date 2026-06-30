@@ -1,0 +1,34 @@
+import type { Question } from '../types'
+
+const DISPUTE_KEYWORDS = [
+  'wrong', 'incorrect', 'disagree', 'should be', 'actually',
+  'not a', 'not b', 'not c', 'not d', 'not e',
+]
+
+export function isDisputed(q: Question): boolean {
+  const votes = Object.values(q.vote_counts ?? {}).map(Number).filter(n => !isNaN(n))
+  if (votes.length >= 2) {
+    const sorted = [...votes].sort((a, b) => b - a)
+    const total = sorted.reduce((s, v) => s + v, 0)
+    if (total > 0) {
+      const topShare = sorted[0] / total
+      if (topShare < 0.65) return true
+    }
+  }
+  const text = (q.discussion ?? []).join(' ').toLowerCase()
+  return DISPUTE_KEYWORDS.some(kw => text.includes(kw))
+}
+
+export function parseTopicNumber(question_no: string): number {
+  const m = question_no.match(/topic\s+(\d+)/i)
+  return m ? parseInt(m[1], 10) : 0
+}
+
+export function parseQuestionNumber(question_no: string): number {
+  const m = question_no.match(/question\s+(\d+)/i)
+  return m ? parseInt(m[1], 10) : 0
+}
+
+export function getTopicList(questions: Question[]): number[] {
+  return [...new Set(questions.map(q => parseTopicNumber(q.question_no)))].sort((a, b) => a - b)
+}

@@ -1,0 +1,59 @@
+---
+interface Props {
+  title: string
+  examCode?: string
+  examLabel?: string
+}
+const { title, examCode, examLabel } = Astro.props
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title} — Study Portal</title>
+  </head>
+  <body class="bg-gray-50 min-h-screen text-gray-900">
+    <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
+      <div class="max-w-4xl mx-auto px-4 flex items-center gap-4 h-14">
+        <a href="/" class="font-bold text-blue-700 text-lg shrink-0">Study Portal</a>
+
+        {examCode && examLabel && (
+          <div class="flex items-center gap-1 text-sm text-gray-400">
+            <span>/</span>
+            <a href={`/${examCode}/`} class="text-gray-700 font-semibold hover:text-blue-600 transition-colors">
+              {examLabel}
+            </a>
+          </div>
+        )}
+
+        {examCode && (
+          <div class="flex gap-3 text-sm font-medium ml-2">
+            <a href={`/${examCode}/`} class="text-gray-600 hover:text-blue-600 transition-colors">Questions</a>
+            <a href={`/${examCode}/quiz`} class="text-gray-600 hover:text-blue-600 transition-colors">Quiz</a>
+            <a href={`/${examCode}/flashcards`} class="text-gray-600 hover:text-blue-600 transition-colors">Flashcards</a>
+            <a href={`/${examCode}/exam`} class="text-gray-600 hover:text-blue-600 transition-colors">Exam</a>
+          </div>
+        )}
+
+        <div class="ml-auto">
+          <button
+            id="logout-btn"
+            class="text-xs text-gray-400 hover:text-red-500 transition-colors px-2 py-1 rounded border border-transparent hover:border-red-200"
+          >
+            🔒 Lock
+          </button>
+        </div>
+      </div>
+    </nav>
+    <main class="max-w-4xl mx-auto px-4 py-8">
+      <slot />
+    </main>
+    <script>
+      document.getElementById('logout-btn')?.addEventListener('click', () => {
+        sessionStorage.removeItem('site_auth')
+        location.reload()
+      })
+    </script>
+  </body>
+</html>

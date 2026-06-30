@@ -1,0 +1,7 @@
+scraper/
+.claude/
+web/node_modules/
+web/dist/
+web/.astro/
+web/.env
+web/.env.local

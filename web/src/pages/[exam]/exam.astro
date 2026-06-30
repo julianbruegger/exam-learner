@@ -1,0 +1,21 @@
+---
+import Layout from '../../layouts/Layout.astro'
+import PasswordGate from '../../components/PasswordGate'
+import ExamMode from '../../components/ExamMode'
+import { EXAMS } from '../../data/exams'
+import { EXAM_QUESTIONS } from '../../data/index'
+import type { Question } from '../../types'
+
+export function getStaticPaths() {
+  return EXAMS.map(e => ({ params: { exam: e.code }, props: { exam: e } }))
+}
+
+const { exam } = Astro.props
+const questions = (EXAM_QUESTIONS[exam.code] ?? []) as Question[]
+---
+<Layout title={`${exam.label} Exam`} examCode={exam.code} examLabel={exam.label}>
+  <PasswordGate client:only="react">
+    <h1 class="text-2xl font-bold text-gray-900 mb-6">Exam Simulator</h1>
+    <ExamMode client:only="react" questions={questions} examCode={exam.code} />
+  </PasswordGate>
+</Layout>
