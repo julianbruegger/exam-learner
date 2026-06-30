@@ -39,6 +39,13 @@ jobs:
         run: |
           rsync -az --delete dist/ ataciden@sl2228.web.hostpoint.ch:/home/ataciden/www/learn.jubr.app/
 
-      - name: Deploy credentials
+      - name: Deploy auth config
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASS: ${{ secrets.DB_PASS }}
         run: |
-          echo "${{ secrets.HTPASSWD }}" | ssh ataciden@sl2228.web.hostpoint.ch "cat > /home/ataciden/.htpasswd"
+          printf '<?php\n$DB_HOST="%s";\n$DB_NAME="%s";\n$DB_USER="%s";\n$DB_PASS="%s";\n' \
+            "$DB_HOST" "$DB_NAME" "$DB_USER" "$DB_PASS" | \
+            ssh ataciden@sl2228.web.hostpoint.ch "cat > /home/ataciden/auth_config.php"
