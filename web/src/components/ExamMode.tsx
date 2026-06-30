@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import type { Question } from '../types'
 import { setQuestionStatus } from '../lib/progress'
-import { isDisputed, parseTopicNumber, parseQuestionNumber } from '../lib/utils'
+import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 
 type Props = {
@@ -148,7 +148,7 @@ export default function ExamMode({ questions, examCode }: Props) {
           </button>
         </div>
 
-        <p className="text-gray-900 font-medium leading-relaxed whitespace-pre-wrap">{q.question}</p>
+        <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
 
         <div className="space-y-2">
           {Object.entries(q.options ?? {}).map(([letter, text]) => (
@@ -428,7 +428,7 @@ function ReviewScreen({ queue, answers, reviewIndex, setReviewIndex, onRestart }
           )}
         </div>
 
-        <p className="text-gray-900 font-medium leading-relaxed whitespace-pre-wrap">{q.question}</p>
+        <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
 
         <div className="space-y-2">
           {Object.entries(q.options ?? {}).map(([letter, text]) => {

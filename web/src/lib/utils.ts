@@ -32,3 +32,12 @@ export function parseQuestionNumber(question_no: string): number {
 export function getTopicList(questions: Question[]): number[] {
   return [...new Set(questions.map(q => parseTopicNumber(q.question_no)))].sort((a, b) => a - b)
 }
+
+export function cleanQuestion(question: string, options: Record<string, string>): string {
+  const optionA = options['A']
+  if (optionA) {
+    const idx = question.indexOf(' A. ' + optionA)
+    if (idx !== -1) return question.slice(0, idx).trim()
+  }
+  return question.replace(/\s+Show Suggested Answer\s*$/i, '').trim()
+}

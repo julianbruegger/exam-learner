@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import type { Question, Status } from '../types'
 import { getProgress, toggleFlag } from '../lib/progress'
-import { isDisputed, parseTopicNumber, parseQuestionNumber } from '../lib/utils'
+import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 
 type Props = {
@@ -131,7 +131,7 @@ export default function FlashcardMode({ questions, examCode }: Props) {
             <div className="flex items-center justify-between">
               <span className="text-xs text-gray-400 uppercase tracking-wide font-semibold">Question — tap to reveal answer</span>
             </div>
-            <p className="text-gray-900 font-medium leading-relaxed whitespace-pre-wrap">{q.question}</p>
+            <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
             <div className="space-y-1.5">
               {Object.entries(q.options ?? {}).map(([letter, text]) => (
                 <div key={letter} className="text-sm text-gray-700 px-3 py-2 bg-gray-50 rounded border border-gray-200">

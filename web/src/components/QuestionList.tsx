@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react'
 import type { Question, Status } from '../types'
 import { getProgress, getStats, resetProgress } from '../lib/progress'
-import { isDisputed, parseTopicNumber, parseQuestionNumber, getTopicList } from '../lib/utils'
+import { isDisputed, parseTopicNumber, parseQuestionNumber, getTopicList, cleanQuestion } from '../lib/utils'
 
 type Props = {
   questions: Question[]
@@ -150,7 +150,7 @@ export default function QuestionList({ questions, examCode }: Props) {
                     </span>
                   )}
                 </div>
-                <p className="text-sm text-gray-800 line-clamp-2">{q.question}</p>
+                <p className="text-sm text-gray-800 line-clamp-2">{cleanQuestion(q.question, q.options)}</p>
               </div>
               <div className="flex flex-col gap-1 shrink-0">
                 <a
