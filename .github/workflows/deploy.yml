@@ -27,8 +27,6 @@ jobs:
 
       - name: Build
         run: npm run build
-        env:
-          PUBLIC_SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
 
       - name: Set up SSH
         run: |
@@ -37,6 +35,10 @@ jobs:
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H sl2228.web.hostpoint.ch >> ~/.ssh/known_hosts
 
-      - name: Deploy to Hostpoint
+      - name: Deploy site
         run: |
           rsync -az --delete dist/ ataciden@sl2228.web.hostpoint.ch:/home/ataciden/www/learn.jubr.app/
+
+      - name: Deploy credentials
+        run: |
+          echo "${{ secrets.HTPASSWD }}" | ssh ataciden@sl2228.web.hostpoint.ch "cat > /home/ataciden/.htpasswd"

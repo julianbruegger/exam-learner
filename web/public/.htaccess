@@ -1,0 +1,4 @@
+AuthType Basic
+AuthName "Exam Learner"
+AuthUserFile /home/ataciden/.htpasswd
+Require valid-user
