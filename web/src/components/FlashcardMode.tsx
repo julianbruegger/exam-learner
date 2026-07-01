@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import type { Question, Status } from '../types'
+import type { Question } from '../types'
 import { getProgress, toggleFlag } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
@@ -7,11 +7,13 @@ import DiscussionPanel from './DiscussionPanel'
 type Props = {
   questions: Question[]
   examCode: string
+  examLabel: string
 }
 
 type CardFilter = 'all' | 'unseen' | 'flagged' | 'incorrect'
+const FILTERS: CardFilter[] = ['all', 'unseen', 'flagged', 'incorrect']
 
-export default function FlashcardMode({ questions, examCode }: Props) {
+export default function FlashcardMode({ questions, examCode, examLabel }: Props) {
   const [filter, setFilter] = useState<CardFilter>('all')
   const [queue, setQueue] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
@@ -37,31 +39,16 @@ export default function FlashcardMode({ questions, examCode }: Props) {
 
   if (questions.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-500">
-        No questions loaded yet. Run the scraper and place the JSON in{' '}
-        <code className="bg-gray-100 px-1 rounded">src/data/questions.json</code>.
+      <div className="py-16 text-center font-mono text-[10px] tracking-[0.15em] uppercase text-dim">
+        No questions loaded yet.
       </div>
     )
   }
 
-  if (queue.length === 0) {
-    return (
-      <div className="text-center py-16 text-gray-500">
-        No questions match this filter.{' '}
-        <button onClick={() => setFilter('all')} className="text-blue-600 underline">
-          Show all
-        </button>
-      </div>
-    )
-  }
-
-  const q = queue[index]!
-  const disputed = isDisputed(q)
-  const topicNum = parseTopicNumber(q.question_no)
-  const qNum = parseQuestionNumber(q.question_no)
-  const currentStatus = progress[q.url]?.status ?? 'unseen'
+  const q = queue[index]
 
   function handleFlag() {
+    if (!q) return
     toggleFlag(examCode, q.url)
     refreshProgress()
   }
@@ -77,137 +64,122 @@ export default function FlashcardMode({ questions, examCode }: Props) {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
-      {/* Filter bar */}
-      <div className="flex flex-wrap gap-2 text-sm">
-        {(['all', 'unseen', 'flagged', 'incorrect'] as CardFilter[]).map(f => (
+    <div className="py-7 pb-20">
+      <div className="flex justify-between items-center mb-7">
+        <a href={`/${examCode}/`} className="font-mono text-[10px] tracking-[0.15em] uppercase text-muted hover:text-ink transition-colors">
+          ← {examLabel}
+        </a>
+        <span className="font-mono text-[11px] text-dim">
+          {queue.length > 0 ? `${index + 1} / ${queue.length}` : '— / —'}
+        </span>
+      </div>
+
+      <div className="flex gap-1.5 flex-wrap mb-6">
+        {FILTERS.map(f => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1 rounded-full border font-medium transition-colors ${
-              filter === f
-                ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
+            className={`font-mono text-[9px] tracking-[0.12em] uppercase py-1.5 px-3 border transition-colors ${
+              filter === f ? 'bg-ink text-bg border-ink' : 'bg-transparent text-dim border-line2'
             }`}
           >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+            {f}
           </button>
         ))}
       </div>
 
-      <div className="text-sm text-gray-500 flex items-center justify-between">
-        <span>
-          Card {index + 1} / {queue.length} &nbsp;·&nbsp; Topic {topicNum} Q{qNum}
-        </span>
-        <div className="flex gap-2">
-          {disputed && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-orange-100 text-orange-700 rounded-full border border-orange-300">
-              ⚠ Disputed
-            </span>
-          )}
-          {currentStatus !== 'unseen' && (
-            <span
-              className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border ${
-                currentStatus === 'correct'
-                  ? 'bg-green-100 text-green-700 border-green-300'
-                  : currentStatus === 'incorrect'
-                  ? 'bg-red-100 text-red-700 border-red-300'
-                  : 'bg-yellow-100 text-yellow-700 border-yellow-300'
-              }`}
-            >
-              {currentStatus}
-            </span>
-          )}
-        </div>
-      </div>
-
-      {/* Card */}
-      <div
-        className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm min-h-64 cursor-pointer select-none"
-        onClick={() => setFlipped(f => !f)}
-      >
-        {!flipped ? (
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs text-gray-400 uppercase tracking-wide font-semibold">Question — tap to reveal answer</span>
-            </div>
-            <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
-            {isVisualQuestion(q.options) ? (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
-                Visual / drag-and-drop question — flip to see discussion.
+      {q ? (
+        <>
+          <div className="border border-line min-h-[360px] cursor-pointer" onClick={() => setFlipped(f => !f)}>
+            {!flipped ? (
+              <div className="p-6">
+                <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-5">
+                  T{parseTopicNumber(q.question_no)}·Q{String(parseQuestionNumber(q.question_no)).padStart(2, '0')} — Tap to reveal
+                </div>
+                <p className="text-[15px] leading-[1.7] font-medium mb-6">{cleanQuestion(q.question, q.options)}</p>
+                {isVisualQuestion(q.options) ? (
+                  <p className="text-[12px] text-accent">Visual / drag-and-drop question — flip to see discussion.</p>
+                ) : (
+                  <div className="flex flex-col gap-0.5">
+                    {Object.entries(q.options).map(([letter, text]) => (
+                      <div key={letter} className="py-2.5 px-3.5 bg-bg border border-[#141414] text-[12px] text-dim leading-relaxed flex gap-2">
+                        <span className="font-mono text-[10px] text-dimmer shrink-0">{letter}</span>
+                        <span>{text}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             ) : (
-              <div className="space-y-1.5">
-                {Object.entries(q.options).map(([letter, text]) => (
-                  <div key={letter} className="text-sm text-gray-700 px-3 py-2 bg-gray-50 rounded border border-gray-200">
-                    <span className="font-semibold mr-1">{letter}.</span> {text}
-                  </div>
-                ))}
+              <div className="p-6" onClick={e => e.stopPropagation()}>
+                <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-4">
+                  Answer — Tap to flip
+                </div>
+                <div className="font-mono text-[52px] font-bold text-ok tracking-tight leading-none mb-3">
+                  {q.most_voted || '—'}
+                </div>
+                {q.community_answer && q.community_answer !== q.most_voted && (
+                  <p className="text-[12px] text-muted mb-6 leading-relaxed">{q.community_answer}</p>
+                )}
+                <div className="h-px bg-line mb-5" />
+                <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-2.5">Discussion</div>
+                <DiscussionPanel discussion={q.discussion} isDisputed={isDisputed(q)} />
+                <div className="flex items-center justify-between pt-4">
+                  <a
+                    href={q.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-mono text-[10px] text-accent hover:opacity-80"
+                  >
+                    View on ExamTopics →
+                  </a>
+                  <button
+                    onClick={handleFlag}
+                    className={`font-mono text-[9px] tracking-[0.12em] uppercase py-2 px-3 border ${
+                      (progress[q.url]?.status ?? 'unseen') === 'flagged' ? 'text-accent border-accent' : 'text-dim border-line2'
+                    }`}
+                  >
+                    {(progress[q.url]?.status ?? 'unseen') === 'flagged' ? 'Unflag' : 'Flag'}
+                  </button>
+                </div>
               </div>
             )}
           </div>
-        ) : (
-          <div className="space-y-4" onClick={e => e.stopPropagation()}>
-            <span className="text-xs text-gray-400 uppercase tracking-wide font-semibold">Answer</span>
 
-            <div className="p-3 bg-green-50 border border-green-300 rounded-lg">
-              <p className="font-bold text-green-900 text-lg">
-                {q.community_answer || q.most_voted || '—'}
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Community Discussion</h3>
-              <DiscussionPanel discussion={q.discussion} isDisputed={disputed} />
-            </div>
-
-            <div className="flex items-center justify-between pt-1">
-              <a
-                href={q.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs text-blue-500 hover:underline"
-              >
-                View on ExamTopics →
-              </a>
-              <button
-                onClick={handleFlag}
-                className={`text-sm px-3 py-1 rounded border transition-colors ${
-                  currentStatus === 'flagged'
-                    ? 'bg-yellow-100 text-yellow-700 border-yellow-300'
-                    : 'bg-white text-gray-600 border-gray-300 hover:border-yellow-400'
-                }`}
-              >
-                {currentStatus === 'flagged' ? '🚩 Flagged' : '🚩 Flag'}
-              </button>
-            </div>
+          <div className="flex gap-2 mt-3">
+            <button
+              onClick={prev}
+              disabled={index === 0}
+              className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted disabled:opacity-25 disabled:pointer-events-none"
+            >
+              ← Prev
+            </button>
+            <button
+              onClick={() => setFlipped(f => !f)}
+              className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted"
+            >
+              {flipped ? 'Question' : 'Reveal'}
+            </button>
+            <button
+              onClick={next}
+              disabled={index >= queue.length - 1}
+              className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted disabled:opacity-25 disabled:pointer-events-none"
+            >
+              Next →
+            </button>
           </div>
-        )}
-      </div>
-
-      {/* Navigation */}
-      <div className="flex justify-between items-center">
-        <button
-          onClick={prev}
-          disabled={index === 0}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-sm font-medium disabled:opacity-40 hover:bg-gray-50 transition-colors"
-        >
-          ← Prev
-        </button>
-        <button
-          onClick={() => setFlipped(f => !f)}
-          className="px-5 py-2 rounded-lg bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors"
-        >
-          {flipped ? 'Show Question' : 'Reveal Answer'}
-        </button>
-        <button
-          onClick={next}
-          disabled={index >= queue.length - 1}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-sm font-medium disabled:opacity-40 hover:bg-gray-50 transition-colors"
-        >
-          Next →
-        </button>
-      </div>
+        </>
+      ) : (
+        <div className="py-16 text-center">
+          <p className="font-mono text-[10px] text-dim tracking-[0.15em] uppercase mb-4">No cards in filter</p>
+          <button
+            onClick={() => setFilter('all')}
+            className="font-mono text-[9px] text-accent tracking-[0.12em] uppercase border border-accent/50 py-2.5 px-4"
+          >
+            Show All
+          </button>
+        </div>
+      )}
     </div>
   )
 }

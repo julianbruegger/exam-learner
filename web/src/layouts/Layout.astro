@@ -14,49 +14,60 @@ const { title, examCode, examLabel } = Astro.props
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title} — Study Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
   </head>
-  <body class="bg-gray-50 min-h-screen text-gray-900">
+  <body class="bg-bg text-ink font-sans antialiased">
+    <div id="noise" aria-hidden="true"></div>
     <PasswordGate client:only="react" />
-    <nav class="bg-white border-b border-gray-200 sticky top-0 z-10">
-      <div class="max-w-4xl mx-auto px-4 flex items-center gap-4 h-14">
-        <a href="/" class="font-bold text-blue-700 text-lg shrink-0">Study Portal</a>
 
-        {examCode && examLabel && (
-          <div class="flex items-center gap-1 text-sm text-gray-400">
-            <span>/</span>
-            <a href={`/${examCode}/`} class="text-gray-700 font-semibold hover:text-blue-600 transition-colors">
-              {examLabel}
-            </a>
-          </div>
-        )}
-
-        {examCode && (
-          <div class="flex gap-3 text-sm font-medium ml-2">
-            <a href={`/${examCode}/`} class="text-gray-600 hover:text-blue-600 transition-colors">Questions</a>
-            <a href={`/${examCode}/quiz`} class="text-gray-600 hover:text-blue-600 transition-colors">Quiz</a>
-            <a href={`/${examCode}/flashcards`} class="text-gray-600 hover:text-blue-600 transition-colors">Flashcards</a>
-            <a href={`/${examCode}/exam`} class="text-gray-600 hover:text-blue-600 transition-colors">Exam</a>
-          </div>
-        )}
-
-        <div class="ml-auto">
+    {examCode && examLabel && (
+      <div class="border-b border-line">
+        <div class="max-w-[480px] mx-auto px-[22px] h-11 flex items-center gap-4 font-mono text-[10px] tracking-[0.12em] uppercase">
+          <a href="/" class="text-dim hover:text-muted transition-colors">Study Portal</a>
+          <span class="text-dimmer">/</span>
+          <a href={`/${examCode}/`} class="text-muted hover:text-ink transition-colors">{examLabel}</a>
           <button
             id="logout-btn"
-            class="text-xs text-gray-400 hover:text-red-500 transition-colors px-2 py-1 rounded border border-transparent hover:border-red-200"
+            class="ml-auto text-dim hover:text-accent transition-colors"
           >
-            🔒 Lock
+            Lock
           </button>
         </div>
       </div>
-    </nav>
-    <main class="max-w-4xl mx-auto px-4 py-8">
+    )}
+
+    <main class="max-w-[480px] mx-auto px-[22px]">
       <slot />
     </main>
+
     <script>
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
         await fetch('/auth/logout.php', { method: 'POST', credentials: 'same-origin' })
         location.reload()
       })
     </script>
+
+    <style is:global>
+      * , *::before, *::after { box-sizing: border-box; }
+      html, body { background: #0A0A0A; }
+      button, input, select { font-family: inherit; color: inherit; }
+      input[type='range'] { accent-color: #FF3D00; width: 100%; cursor: pointer; }
+      select option { background: #1A1A1A; }
+      ::-webkit-scrollbar { width: 3px; }
+      ::-webkit-scrollbar-thumb { background: #262626; }
+      #noise {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 9999;
+        opacity: 0.025;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+    </style>
   </body>
 </html>

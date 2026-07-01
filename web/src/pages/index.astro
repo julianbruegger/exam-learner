@@ -10,7 +10,5 @@ const examsWithCount = EXAMS.map(e => ({
 }))
 ---
 <Layout title="Home">
-  <h1 class="text-2xl font-bold text-gray-900 mb-2">Study Portal</h1>
-  <p class="text-sm text-gray-500 mb-8">Select an exam to start studying.</p>
   <ExamPicker client:only="react" exams={examsWithCount} />
 </Layout>

@@ -13,6 +13,5 @@ const { exam } = Astro.props
 const questions = (EXAM_QUESTIONS[exam.code] ?? []) as Question[]
 ---
 <Layout title={exam.label} examCode={exam.code} examLabel={exam.label}>
-  <h1 class="text-2xl font-bold text-gray-900 mb-6">{exam.label} — {exam.name}</h1>
-  <QuestionList client:only="react" questions={questions} examCode={exam.code} />
+  <QuestionList client:only="react" questions={questions} examCode={exam.code} examLabel={exam.label} examName={exam.name} />
 </Layout>
