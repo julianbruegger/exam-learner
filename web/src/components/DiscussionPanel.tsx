@@ -7,42 +7,33 @@ type Props = {
 
 export default function DiscussionPanel({ discussion, isDisputed }: Props) {
   if (!discussion?.length) {
-    return <p className="text-sm text-gray-500 italic">No community discussion available.</p>
+    return <p className="text-[12px] text-dim italic">No community discussion available.</p>
   }
 
   return (
-    <div className="space-y-2">
+    <div className="flex flex-col gap-2">
       {isDisputed && (
-        <div className="flex items-center gap-2 px-3 py-2 bg-orange-50 border border-orange-300 rounded text-orange-700 text-sm font-medium">
-          ⚠ This answer is disputed in the community — read comments carefully
-        </div>
+        <p className="font-mono text-[9px] tracking-[0.1em] uppercase text-accent mb-1">
+          Disputed — read comments carefully
+        </p>
       )}
-      <div className="space-y-2">
-        {discussion.map((comment, i) => {
-          const isSelectedAnswer = /selected answer:/i.test(comment)
-          return (
-            <div
-              key={i}
-              className={`text-sm p-3 rounded border ${
-                isSelectedAnswer
-                  ? 'bg-blue-50 border-blue-200 text-blue-900'
-                  : 'bg-gray-50 border-gray-200 text-gray-700'
-              }`}
-            >
-              {isSelectedAnswer ? (
-                <span>
-                  <span className="font-semibold">
-                    {comment.match(/selected answer:[^.]+/i)?.[0]}
-                  </span>
-                  {comment.replace(/selected answer:[^.]+/i, '')}
+      {discussion.map((comment, i) => {
+        const isSelectedAnswer = /selected answer:/i.test(comment)
+        return (
+          <p key={i} className="text-[12px] text-muted leading-[1.65] pl-3 border-l border-line">
+            {isSelectedAnswer ? (
+              <>
+                <span className="font-semibold text-ink">
+                  {comment.match(/selected answer:[^.]+/i)?.[0]}
                 </span>
-              ) : (
-                comment
-              )}
-            </div>
-          )
-        })}
-      </div>
+                {comment.replace(/selected answer:[^.]+/i, '')}
+              </>
+            ) : (
+              comment
+            )}
+          </p>
+        )
+      })}
     </div>
   )
 }
