@@ -1,5 +1,6 @@
-import React from 'react'
-import { getStats } from '../lib/progress'
+import React, { useEffect, useState } from 'react'
+import { fetchAllProgress, getStats } from '../lib/progress'
+import type { ProgressStore } from '../types'
 import type { ExamMeta } from '../data/exams'
 
 type Props = {
@@ -7,6 +8,12 @@ type Props = {
 }
 
 export default function ExamPicker({ exams }: Props) {
+  const [allProgress, setAllProgress] = useState<Record<string, ProgressStore>>({})
+
+  useEffect(() => {
+    fetchAllProgress().then(setAllProgress).catch(() => setAllProgress({}))
+  }, [])
+
   return (
     <div className="py-7 pb-16">
       <div className="flex justify-between mb-14">
@@ -24,7 +31,7 @@ export default function ExamPicker({ exams }: Props) {
       <div className="h-px bg-line" />
 
       {exams.map(exam => {
-        const stats = getStats(exam.code, exam.questionCount)
+        const stats = getStats(allProgress[exam.code] ?? {}, exam.questionCount)
         const pct = exam.questionCount > 0 ? Math.round((stats.correct / exam.questionCount) * 100) : 0
         const hasData = exam.questionCount > 0
 

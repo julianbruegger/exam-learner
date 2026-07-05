@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import type { Question, Status } from '../types'
-import { getProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import type { ProgressStore, Question, Status } from '../types'
+import { fetchProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 
@@ -19,16 +19,24 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [revealed, setRevealed] = useState(false)
-  const [progress, setProgress] = useState<ReturnType<typeof getProgress>>({})
+  const [progress, setProgress] = useState<ProgressStore>({})
+  const progressRef = useRef<ProgressStore>({})
+  const [progressLoaded, setProgressLoaded] = useState(false)
 
-  const refreshProgress = useCallback(() => setProgress(getProgress(examCode)), [examCode])
+  const refreshProgress = useCallback(() => {
+    fetchProgress(examCode).then(p => {
+      progressRef.current = p
+      setProgress(p)
+      setProgressLoaded(true)
+    }).catch(() => setProgressLoaded(true))
+  }, [examCode])
 
   useEffect(() => {
     refreshProgress()
-  }, [])
+  }, [refreshProgress])
 
   useEffect(() => {
-    const store = getProgress(examCode)
+    const store = progressRef.current
     const filtered =
       filter === 'all'
         ? questions
@@ -37,7 +45,7 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
     setIndex(0)
     setSelected(null)
     setRevealed(false)
-  }, [filter, questions])
+  }, [filter, questions, progressLoaded])
 
   if (questions.length === 0) {
     return (
@@ -61,13 +69,13 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
     setSelected(letter)
   }
 
-  function handleReveal() {
+  async function handleReveal() {
     if (!q) return
     if (!visual && (!selected || revealed)) return
     setRevealed(true)
     if (!visual && selected) {
       const isCorrect = selected === q.most_voted
-      setQuestionStatus(examCode, q.url, isCorrect ? 'correct' : 'incorrect', selected)
+      await setQuestionStatus(examCode, q.url, isCorrect ? 'correct' : 'incorrect', selected)
       refreshProgress()
     }
   }
@@ -78,9 +86,9 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
     setRevealed(false)
   }
 
-  function handleFlag() {
+  async function handleFlag() {
     if (!q) return
-    toggleFlag(examCode, q.url)
+    await toggleFlag(examCode, q.url)
     refreshProgress()
   }
 
