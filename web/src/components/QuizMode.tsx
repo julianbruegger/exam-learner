@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react'
 import type { ProgressStore, Question, Status } from '../types'
 import { fetchProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
-import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
+import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion, shuffle } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 import QuestionImages from './QuestionImages'
 
@@ -16,6 +16,7 @@ const FILTERS = ['all', 'unseen', 'incorrect', 'flagged'] as const
 
 export default function QuizMode({ questions, examCode, examLabel, initialFilter = 'all' }: Props) {
   const [filter, setFilter] = useState<Status | 'all'>(initialFilter)
+  const [shuffled, setShuffled] = useState(false)
   const [queue, setQueue] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
@@ -42,11 +43,11 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
       filter === 'all'
         ? questions
         : questions.filter(q => (store[q.url]?.status ?? 'unseen') === filter)
-    setQueue(filtered)
+    setQueue(shuffled ? shuffle(filtered) : filtered)
     setIndex(0)
     setSelected(null)
     setRevealed(false)
-  }, [filter, questions, progressLoaded])
+  }, [filter, questions, progressLoaded, shuffled])
 
   if (questions.length === 0) {
     return (
@@ -116,6 +117,14 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
             {f}
           </button>
         ))}
+        <button
+          onClick={() => setShuffled(s => !s)}
+          className={`font-mono text-[9px] tracking-[0.12em] uppercase py-1.5 px-3 border transition-colors ml-auto ${
+            shuffled ? 'bg-accent text-bg border-accent' : 'bg-transparent text-dim border-line2'
+          }`}
+        >
+          ⤨ Shuffle
+        </button>
       </div>
 
       {q ? (
