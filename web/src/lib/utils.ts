@@ -50,3 +50,13 @@ export function cleanQuestion(question: string, options: Record<string, string>)
 export function isVisualQuestion(options: Record<string, string>): boolean {
   return Object.keys(options).length === 0
 }
+
+/** Returns a new array with the items randomly reordered (Fisher-Yates). */
+export function shuffle<T>(items: T[]): T[] {
+  const result = [...items]
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[result[i], result[j]] = [result[j], result[i]]
+  }
+  return result
+}
