@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "mcp__claude_ai_Claude_Code_Remote__add_repo"
+      "mcp__claude_ai_Claude_Code_Remote__add_repo",
+      "Bash(git add *)",
+      "Bash(git push *)",
+      "Bash(node -e \"const q = require\\('./web/src/data/questions.json'\\)[7]; console.log\\(JSON.stringify\\({question: q.question, options: q.options}, null, 2\\)\\)\")",
+      "Bash(python run_az500.py)",
+      "Bash(git commit -m ' *)",
+      "Bash(node -e \"const q = require\\('./web/src/data/questions.json'\\)[3]; console.log\\(JSON.stringify\\(q, null, 2\\)\\)\")",
+      "Bash(node -e ' *)"
     ]
   }
 }

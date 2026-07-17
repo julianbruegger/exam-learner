@@ -18,4 +18,16 @@ export const EXAMS: ExamMeta[] = [
     name: 'Azure DevOps Engineer Expert',
     provider: 'microsoft',
   },
+  {
+    code: 'sc-200',
+    label: 'SC-200',
+    name: 'Microsoft Security Operations Analyst',
+    provider: 'microsoft',
+  },
+  {
+    code: 'sc-400',
+    label: 'SC-400',
+    name: 'Microsoft Information Protection Administrator',
+    provider: 'microsoft',
+  },
 ]

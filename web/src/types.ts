@@ -7,6 +7,7 @@ export type Question = {
   most_voted: string
   community_answer: string
   discussion: string[]
+  images?: string[]
 }
 
 export type Status = 'unseen' | 'correct' | 'incorrect' | 'flagged'

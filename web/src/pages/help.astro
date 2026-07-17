@@ -1,0 +1,138 @@
+---
+import Layout from '../layouts/Layout.astro'
+---
+<Layout title="Help">
+  <div class="space-y-10">
+    <header class="space-y-2">
+      <h1 class="text-2xl font-bold text-gray-900">Help &amp; Guide</h1>
+      <p class="text-sm text-gray-500">
+        How the Study Portal works — the study modes, the community answers, the
+        Disputed flag, and everything else you'll see while practicing.
+      </p>
+    </header>
+
+    <!-- Where the questions come from -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900">Where the questions come from</h2>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        Questions are scraped from public ExamTopics discussion pages. The
+        &ldquo;correct&rdquo; answer shown is the <strong>community answer</strong> — the
+        option most voted for by users in the discussion, not an official answer key.
+        Treat it as a strong hint, not gospel: read the discussion and the Disputed
+        flag before trusting it.
+      </p>
+    </section>
+
+    <!-- Study modes -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900">Study modes</h2>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
+          <h3 class="font-semibold text-sm text-gray-900">📋 Questions</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">
+            Browse the full question bank. Search by keyword, filter by topic or by
+            status, and reveal the community answer for each. Best for reviewing at
+            your own pace.
+          </p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
+          <h3 class="font-semibold text-sm text-gray-900">✏️ Quiz</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">
+            One question at a time. Pick an answer, then reveal it to see if you
+            matched the community answer. Your result (correct / incorrect) is saved
+            to your progress automatically.
+          </p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
+          <h3 class="font-semibold text-sm text-gray-900">🃏 Flashcards</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">
+            Tap a card to flip between the question and the answer plus discussion.
+            Great for quick, low-pressure repetition.
+          </p>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
+          <h3 class="font-semibold text-sm text-gray-900">🎓 Exam</h3>
+          <p class="text-xs text-gray-600 leading-relaxed">
+            A mock exam: a random mix of questions (count and topic configurable).
+            Answers stay hidden until you submit, then you get a score. Passing is
+            <strong>70%</strong>. Navigate freely and flag questions to revisit.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- The Disputed flag -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900">The Disputed flag</h2>
+      <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+        <p class="text-sm text-gray-600 leading-relaxed">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-orange-100 text-orange-700 rounded-full border border-orange-300">⚠ Disputed</span>
+          means the community doesn't clearly agree on the answer, so double-check it
+          against the discussion and official docs. A question is marked Disputed when
+          <em>either</em> of these is true:
+        </p>
+        <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+          <li>
+            The top-voted answer has <strong>less than 65%</strong> of the votes
+            (i.e. the vote is split across options).
+          </li>
+          <li>
+            The discussion contains disagreement keywords such as &ldquo;wrong&rdquo;,
+            &ldquo;incorrect&rdquo;, &ldquo;disagree&rdquo;, &ldquo;should be&rdquo;, or
+            &ldquo;not A/B/C/D&rdquo;.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Statuses & progress -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900">Statuses &amp; progress</h2>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        Every question has a status. Your progress and stats (per exam) update as you
+        study and are stored <strong>locally in your browser</strong> — nothing is sent
+        to a server, and clearing your browser data resets it.
+      </p>
+      <div class="flex flex-wrap gap-2">
+        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-green-100 text-green-700 border-green-300">correct</span>
+        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-red-100 text-red-700 border-red-300">incorrect</span>
+        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-yellow-100 text-yellow-700 border-yellow-300">flagged</span>
+        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-gray-100 text-gray-600 border-gray-300">unseen</span>
+      </div>
+      <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+        <li><strong>correct / incorrect</strong> — set automatically when you answer in Quiz mode.</li>
+        <li><strong>flagged</strong> — set manually with the 🚩 button to mark a question to revisit later. Filter by it in the Questions list.</li>
+        <li><strong>unseen</strong> — you haven't answered it yet.</li>
+      </ul>
+    </section>
+
+    <!-- Visual questions & images -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900">Visual questions &amp; exhibits</h2>
+      <p class="text-sm text-gray-600 leading-relaxed">
+        Some questions are <strong>HOTSPOT</strong> or <strong>drag-and-drop</strong>
+        types that have no multiple-choice options. These are labelled
+        &ldquo;Visual / drag-and-drop question&rdquo;. Where the original question or
+        answer includes an image (a diagram, a Hot Area, an exhibit), it's shown
+        inline — click it to open full size. In Exam mode, visual questions can't be
+        auto-scored, so they're counted as skipped.
+      </p>
+    </section>
+
+    <!-- Other features -->
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-gray-900">Other things you'll see</h2>
+      <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+        <li><strong>Community votes</strong> — the tally of how many users voted for each option, used to pick the community answer.</li>
+        <li><strong>Discussion</strong> — the most relevant community comments for a question, so you can see the reasoning (and the arguments behind a Disputed flag).</li>
+        <li><strong>Search &amp; filters</strong> (Questions list) — filter by topic, by status, or search the question text.</li>
+        <li><strong>Try without login</strong> — enter as a guest from the login screen without an account. All study data is in your browser, so guest mode is fully functional.</li>
+        <li><strong>🔒 Lock</strong> — signs you out and returns to the login screen.</li>
+      </ul>
+    </section>
+
+    <div class="pt-4 border-t border-gray-100">
+      <a href="/" class="text-sm text-blue-600 hover:underline">← Back to exams</a>
+    </div>
+  </div>
+</Layout>

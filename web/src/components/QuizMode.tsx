@@ -3,6 +3,7 @@ import type { Question, Status } from '../types'
 import { getProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
+import QuestionImages from './QuestionImages'
 
 type Props = {
   questions: Question[]
@@ -141,11 +142,18 @@ export default function QuizMode({ questions, examCode, initialFilter = 'all' }:
         {/* Question text */}
         <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
 
+        {/* Exhibit / visual images */}
+        <QuestionImages images={q.images} />
+
         {/* Options */}
         {visual ? (
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-2">
             <p className="font-semibold">Visual / drag-and-drop question</p>
-            <p className="text-amber-700">The answer requires an image that can't be shown here. See the discussion below or view the original.</p>
+            <p className="text-amber-700">
+              {q.images && q.images.length > 0
+                ? 'The answer is shown in the image(s) above. See the discussion for details.'
+                : "The answer requires an image that can't be shown here. See the discussion below or view the original."}
+            </p>
             <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
               View on ExamTopics →
             </a>

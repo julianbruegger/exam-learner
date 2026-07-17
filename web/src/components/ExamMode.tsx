@@ -3,6 +3,7 @@ import type { Question } from '../types'
 import { setQuestionStatus } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
+import QuestionImages from './QuestionImages'
 
 type Props = {
   questions: Question[]
@@ -149,6 +150,8 @@ export default function ExamMode({ questions, examCode }: Props) {
         </div>
 
         <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
+
+        <QuestionImages images={q.images} />
 
         {isVisualQuestion(q.options) ? (
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-1">
@@ -439,6 +442,8 @@ function ReviewScreen({ queue, answers, reviewIndex, setReviewIndex, onRestart }
         </div>
 
         <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
+
+        <QuestionImages images={q.images} />
 
         {isVisualQuestion(q.options) ? (
           <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-1">

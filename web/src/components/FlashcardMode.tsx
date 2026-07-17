@@ -3,6 +3,7 @@ import type { Question, Status } from '../types'
 import { getProgress, toggleFlag } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
+import QuestionImages from './QuestionImages'
 
 type Props = {
   questions: Question[]
@@ -132,6 +133,7 @@ export default function FlashcardMode({ questions, examCode }: Props) {
               <span className="text-xs text-gray-400 uppercase tracking-wide font-semibold">Question — tap to reveal answer</span>
             </div>
             <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
+            <QuestionImages images={q.images} />
             {isVisualQuestion(q.options) ? (
               <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800">
                 Visual / drag-and-drop question — flip to see discussion.
