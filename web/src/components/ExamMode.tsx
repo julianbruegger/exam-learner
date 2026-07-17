@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState } from 'react'
 import type { Question } from '../types'
 import { setQuestionStatus } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
@@ -8,6 +8,7 @@ import QuestionImages from './QuestionImages'
 type Props = {
   questions: Question[]
   examCode: string
+  examLabel: string
 }
 
 type Phase = 'config' | 'exam' | 'review'
@@ -17,7 +18,7 @@ type Answer = {
   flagged: boolean
 }
 
-const PASS_THRESHOLD = 0.70
+const PASS_THRESHOLD = 0.7
 const DEFAULT_COUNT = 50
 
 function shuffle<T>(arr: T[]): T[] {
@@ -29,7 +30,7 @@ function shuffle<T>(arr: T[]): T[] {
   return a
 }
 
-export default function ExamMode({ questions, examCode }: Props) {
+export default function ExamMode({ questions, examCode, examLabel }: Props) {
   const [phase, setPhase] = useState<Phase>('config')
   const [count, setCount] = useState(DEFAULT_COUNT)
   const [topicFilter, setTopicFilter] = useState<number | 'all'>('all')
@@ -41,9 +42,7 @@ export default function ExamMode({ questions, examCode }: Props) {
   const topics = [...new Set(questions.map(q => parseTopicNumber(q.question_no)))].sort((a, b) => a - b)
 
   function startExam() {
-    const pool = topicFilter === 'all'
-      ? questions
-      : questions.filter(q => parseTopicNumber(q.question_no) === topicFilter)
+    const pool = topicFilter === 'all' ? questions : questions.filter(q => parseTopicNumber(q.question_no) === topicFilter)
     const n = Math.min(count, pool.length)
     const selected = shuffle(pool).slice(0, n)
     setQueue(selected)
@@ -53,11 +52,11 @@ export default function ExamMode({ questions, examCode }: Props) {
   }
 
   function selectAnswer(letter: string) {
-    setAnswers(prev => prev.map((a, i) => i === current ? { ...a, selected: letter } : a))
+    setAnswers(prev => prev.map((a, i) => (i === current ? { ...a, selected: letter } : a)))
   }
 
   function toggleFlag() {
-    setAnswers(prev => prev.map((a, i) => i === current ? { ...a, flagged: !a.flagged } : a))
+    setAnswers(prev => prev.map((a, i) => (i === current ? { ...a, flagged: !a.flagged } : a)))
   }
 
   function goTo(idx: number) {
@@ -65,7 +64,6 @@ export default function ExamMode({ questions, examCode }: Props) {
   }
 
   function submitExam() {
-    // save results to progress store
     queue.forEach((q, i) => {
       const ans = answers[i]!
       if (ans.selected) {
@@ -79,158 +77,168 @@ export default function ExamMode({ questions, examCode }: Props) {
 
   if (questions.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-500">
-        No questions loaded yet. Run the scraper and rebuild the site.
+      <div className="py-16 text-center font-mono text-[10px] tracking-[0.15em] uppercase text-dim">
+        No questions loaded yet.
       </div>
     )
   }
 
   if (phase === 'config') {
-    return <ConfigScreen
-      questions={questions}
-      examCode={examCode}
-      count={count}
-      setCount={setCount}
-      topicFilter={topicFilter}
-      setTopicFilter={setTopicFilter}
-      topics={topics}
-      onStart={startExam}
-    />
+    return (
+      <ConfigScreen
+        questions={questions}
+        examCode={examCode}
+        examLabel={examLabel}
+        count={count}
+        setCount={setCount}
+        topicFilter={topicFilter}
+        setTopicFilter={setTopicFilter}
+        topics={topics}
+        onStart={startExam}
+      />
+    )
   }
 
   if (phase === 'review') {
-    return <ReviewScreen
-      queue={queue}
-      answers={answers}
-      reviewIndex={reviewIndex}
-      setReviewIndex={setReviewIndex}
-      onRestart={() => setPhase('config')}
-    />
+    return (
+      <ReviewScreen
+        queue={queue}
+        answers={answers}
+        reviewIndex={reviewIndex}
+        setReviewIndex={setReviewIndex}
+        onRestart={() => setPhase('config')}
+      />
+    )
   }
 
-  // exam phase
   const q = queue[current]!
   const ans = answers[current]!
   const answered = answers.filter(a => a.selected !== null).length
-  const flagged = answers.filter(a => a.flagged).length
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
-      {/* Top bar */}
-      <div className="flex items-center justify-between bg-white border border-gray-200 rounded-xl px-5 py-3 shadow-sm">
-        <div className="flex gap-4 text-sm">
-          <span className="font-semibold text-gray-900">{current + 1} / {queue.length}</span>
-          <span className="text-green-700">{answered} answered</span>
-          {flagged > 0 && <span className="text-yellow-600">🚩 {flagged} flagged</span>}
+    <div className="pb-20">
+      <div className="sticky top-0 bg-bg border-b border-line py-4 flex items-center justify-between z-10 mb-7">
+        <div className="flex gap-4 items-center">
+          <span className="font-mono text-[13px] font-bold">{current + 1} / {queue.length}</span>
+          <span className="font-mono text-[10px] text-ok">{answered} answered</span>
         </div>
         <button
           onClick={submitExam}
-          className="px-4 py-1.5 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 transition-colors"
+          className="font-mono text-[10px] tracking-[0.15em] uppercase text-accent border border-accent/50 py-2.5 px-4"
         >
-          Submit Exam
+          Submit
         </button>
       </div>
 
-      {/* Question card */}
-      <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-5">
-        <div className="flex items-center justify-between">
-          <span className="text-xs text-gray-500 font-medium">
-            Topic {parseTopicNumber(q.question_no)} · Q{parseQuestionNumber(q.question_no)}
-          </span>
-          <button
-            onClick={toggleFlag}
-            className={`text-sm px-3 py-1 rounded border transition-colors ${
-              ans.flagged
-                ? 'bg-yellow-100 text-yellow-700 border-yellow-300'
-                : 'text-gray-500 border-gray-300 hover:border-yellow-400'
-            }`}
-          >
-            {ans.flagged ? '🚩 Flagged' : '🚩 Flag'}
-          </button>
+      <div className="flex items-center gap-2.5 mb-4">
+        <span className="font-mono text-[10px] text-dim tracking-[0.1em]">
+          T{parseTopicNumber(q.question_no)} · Q{String(parseQuestionNumber(q.question_no)).padStart(2, '0')}
+        </span>
+        {ans.flagged && <span className="font-mono text-[9px] text-accent tracking-[0.1em] uppercase">Flagged</span>}
+      </div>
+
+      <p className="text-[15px] leading-[1.7] font-medium mb-7">{cleanQuestion(q.question, q.options)}</p>
+
+      <QuestionImages images={q.images} />
+
+      {isVisualQuestion(q.options) ? (
+        <div className="border border-line2 p-5 mb-5 space-y-2">
+          <p className="font-mono text-[10px] tracking-[0.1em] uppercase text-accent">Visual question</p>
+          <p className="text-[12px] text-muted leading-relaxed">
+            Can't be answered here. This question will be counted as skipped.
+          </p>
+          <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block font-mono text-[10px] text-accent hover:opacity-80">
+            View on ExamTopics →
+          </a>
         </div>
-
-        <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
-
-        <QuestionImages images={q.images} />
-
-        {isVisualQuestion(q.options) ? (
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-1">
-            <p className="font-semibold">Visual / drag-and-drop question</p>
-            <p className="text-amber-700">Can't be answered here. This question will be counted as skipped.</p>
-            <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
-              View on ExamTopics →
-            </a>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {Object.entries(q.options).map(([letter, text]) => (
+      ) : (
+        <div className="flex flex-col gap-0.5 mb-5">
+          {Object.entries(q.options).map(([letter, text]) => {
+            const isSel = ans.selected === letter
+            return (
               <button
                 key={letter}
                 onClick={() => selectAnswer(letter)}
-                className={`w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors ${
-                  ans.selected === letter
-                    ? 'bg-blue-50 border-blue-500 text-blue-900 font-medium'
-                    : 'bg-gray-50 border-gray-200 hover:border-blue-300 text-gray-800'
+                className={`w-full text-left px-4 py-3.5 flex gap-3 items-start border transition-colors ${
+                  isSel ? 'bg-[#161616] border-accent' : 'bg-bg border-[#1E1E1E]'
                 }`}
               >
-                <span className="font-semibold mr-2">{letter}.</span>{text}
+                <span className="font-mono text-xs text-dim shrink-0 min-w-[18px] leading-none">{letter}</span>
+                <span className={`flex-1 text-[13px] leading-[1.6] ${isSel ? 'font-medium' : ''}`}>{text}</span>
               </button>
-            ))}
-          </div>
-        )}
-      </div>
+            )
+          })}
+        </div>
+      )}
 
-      {/* Navigation + question map */}
-      <div className="flex justify-between items-center">
+      <button
+        onClick={toggleFlag}
+        className={`w-full py-3 mb-4 font-mono text-[10px] tracking-[0.15em] uppercase border transition-colors ${
+          ans.flagged ? 'text-accent border-accent' : 'text-dim border-line'
+        }`}
+      >
+        {ans.flagged ? '✕ Unflag' : '⚑ Flag For Review'}
+      </button>
+
+      <div className="flex gap-2 mb-7">
         <button
           onClick={() => goTo(current - 1)}
           disabled={current === 0}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-sm font-medium disabled:opacity-40 hover:bg-gray-50 transition-colors"
+          className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted disabled:opacity-25 disabled:pointer-events-none"
         >
           ← Prev
         </button>
         <button
           onClick={() => goTo(current + 1)}
           disabled={current >= queue.length - 1}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-sm font-medium disabled:opacity-40 hover:bg-gray-50 transition-colors"
+          className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted disabled:opacity-25 disabled:pointer-events-none"
         >
           Next →
         </button>
       </div>
 
-      {/* Question map */}
-      <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-        <p className="text-xs text-gray-500 font-medium mb-3 uppercase tracking-wide">Question Map</p>
-        <div className="flex flex-wrap gap-1.5">
+      <div className="border border-line p-5">
+        <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-3">Question Map</div>
+        <div className="flex flex-wrap gap-1">
           {queue.map((_, i) => {
             const a = answers[i]!
-            let cls = 'w-8 h-8 text-xs font-semibold rounded flex items-center justify-center cursor-pointer transition-colors '
-            if (i === current) cls += 'bg-blue-600 text-white'
-            else if (a.flagged) cls += 'bg-yellow-200 text-yellow-800 border border-yellow-400'
-            else if (a.selected) cls += 'bg-green-100 text-green-800 border border-green-300'
-            else cls += 'bg-gray-100 text-gray-600 border border-gray-200 hover:border-blue-300'
+            const isCur = i === current
+            let cls = 'bg-surface text-dimmer border border-line'
+            if (isCur) cls = 'bg-accent text-bg border-transparent'
+            else if (a.flagged) cls = 'bg-accent/[0.12] text-accent border border-accent/40'
+            else if (a.selected) cls = 'bg-ok/[0.08] text-ok border border-ok/30'
             return (
-              <button key={i} className={cls} onClick={() => goTo(i)}>
+              <button
+                key={i}
+                onClick={() => goTo(i)}
+                className={`w-8 h-8 flex items-center justify-center font-mono text-[11px] font-semibold ${cls}`}
+              >
                 {i + 1}
               </button>
             )
           })}
-        </div>
-        <div className="flex gap-4 mt-3 text-xs text-gray-500">
-          <span><span className="inline-block w-3 h-3 rounded bg-green-100 border border-green-300 mr-1" />Answered</span>
-          <span><span className="inline-block w-3 h-3 rounded bg-yellow-200 border border-yellow-400 mr-1" />Flagged</span>
-          <span><span className="inline-block w-3 h-3 rounded bg-gray-100 border border-gray-200 mr-1" />Unanswered</span>
         </div>
       </div>
     </div>
   )
 }
 
-// ── Config screen ──────────────────────────────────────────────────────────────
+// ── Config screen ──────────────────────────────────────────────
 
-function ConfigScreen({ questions, examCode: _examCode, count, setCount, topicFilter, setTopicFilter, topics, onStart }: {
+function ConfigScreen({
+  questions,
+  examCode,
+  examLabel,
+  count,
+  setCount,
+  topicFilter,
+  setTopicFilter,
+  topics,
+  onStart,
+}: {
   questions: Question[]
   examCode: string
+  examLabel: string
   count: number
   setCount: (n: number) => void
   topicFilter: number | 'all'
@@ -238,74 +246,86 @@ function ConfigScreen({ questions, examCode: _examCode, count, setCount, topicFi
   topics: number[]
   onStart: () => void
 }) {
-  const pool = topicFilter === 'all'
-    ? questions
-    : questions.filter(q => parseTopicNumber(q.question_no) === topicFilter)
+  const pool = topicFilter === 'all' ? questions : questions.filter(q => parseTopicNumber(q.question_no) === topicFilter)
   const available = pool.length
   const actualCount = Math.min(count, available)
 
   return (
-    <div className="max-w-lg mx-auto space-y-6">
-      <div className="bg-white border border-gray-200 rounded-xl p-8 shadow-sm space-y-6">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900 mb-1">Exam Simulator</h2>
-          <p className="text-sm text-gray-500">Simulates the real SC-100 exam experience. Answers are hidden until you submit.</p>
+    <div className="py-7 pb-20">
+      <a
+        href={`/${examCode}/`}
+        className="block mb-12 font-mono text-[10px] tracking-[0.15em] uppercase text-muted hover:text-ink transition-colors"
+      >
+        ← {examLabel}
+      </a>
+
+      <h1 className="font-sans text-[clamp(44px,12vw,60px)] font-black uppercase leading-[1.0] tracking-tighter mb-12">
+        Exam<br />Sim.
+      </h1>
+
+      <div className="mb-8">
+        <div className="flex justify-between items-baseline mb-3.5">
+          <span className="font-mono text-[10px] tracking-[0.15em] uppercase text-muted">Questions</span>
+          <span className="font-mono text-[28px] font-bold text-accent tracking-tight">{actualCount}</span>
         </div>
-
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Number of questions</label>
-            <div className="flex items-center gap-3">
-              <input
-                type="range"
-                min={10}
-                max={Math.min(available, 100)}
-                value={Math.min(count, available)}
-                onChange={e => setCount(Number(e.target.value))}
-                className="flex-1"
-              />
-              <span className="w-10 text-center font-bold text-blue-700">{actualCount}</span>
-            </div>
-            <p className="text-xs text-gray-400 mt-1">{available} questions available in this pool</p>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Topic filter</label>
-            <select
-              value={topicFilter}
-              onChange={e => setTopicFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-              className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">All Topics (random mix)</option>
-              {topics.map(t => <option key={t} value={t}>Topic {t} only</option>)}
-            </select>
-          </div>
+        <input
+          type="range"
+          min={3}
+          max={Math.max(3, available)}
+          value={actualCount}
+          onChange={e => setCount(Number(e.target.value))}
+        />
+        <div className="font-mono text-[9px] text-dimmer tracking-[0.1em] uppercase mt-1.5">
+          {available} available in pool
         </div>
-
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm text-blue-800 space-y-1">
-          <p className="font-semibold">Exam rules</p>
-          <ul className="list-disc list-inside space-y-0.5 text-blue-700">
-            <li>Answers are hidden until you submit</li>
-            <li>You can flag questions to revisit</li>
-            <li>Navigate freely with Prev / Next or the question map</li>
-            <li>Passing score: <strong>70%</strong> (mirrors SC-100 requirement)</li>
-          </ul>
-        </div>
-
-        <button
-          onClick={onStart}
-          className="w-full py-3 bg-blue-600 text-white font-bold rounded-xl hover:bg-blue-700 transition-colors text-lg"
-        >
-          Start Exam ({actualCount} questions)
-        </button>
       </div>
+
+      <div className="h-px bg-line mb-8" />
+
+      <div className="mb-10">
+        <div className="font-mono text-[10px] tracking-[0.15em] uppercase text-muted mb-3">Topic Filter</div>
+        <select
+          value={topicFilter}
+          onChange={e => setTopicFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
+          className="w-full h-11 px-4 bg-surface border border-line text-ink font-mono text-[11px] outline-none"
+        >
+          <option value="all">All Topics (random mix)</option>
+          {topics.map(t => (
+            <option key={t} value={t}>
+              Topic {t} only
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="border border-line p-5 mb-10">
+        <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-3">Rules</div>
+        <div className="flex flex-col gap-2">
+          <p className="text-[12px] text-muted leading-relaxed">Answers hidden until you submit</p>
+          <p className="text-[12px] text-muted leading-relaxed">Flag questions to revisit before submitting</p>
+          <p className="text-[12px] text-muted leading-relaxed">Navigate freely via Prev / Next or question map</p>
+          <p className="text-[12px] text-muted leading-relaxed">
+            Passing score: <span className="text-ink font-mono font-bold">70%</span>
+          </p>
+        </div>
+      </div>
+
+      <button onClick={onStart} className="w-full py-5 bg-ink text-bg font-mono text-[11px] font-bold tracking-[0.2em] uppercase">
+        Start · {actualCount} Questions
+      </button>
     </div>
   )
 }
 
-// ── Review / score screen ──────────────────────────────────────────────────────
+// ── Review / score screen ────────────────────────────────────────
 
-function ReviewScreen({ queue, answers, reviewIndex, setReviewIndex, onRestart }: {
+function ReviewScreen({
+  queue,
+  answers,
+  reviewIndex,
+  setReviewIndex,
+  onRestart,
+}: {
   queue: Question[]
   answers: Answer[]
   reviewIndex: number
@@ -317,94 +337,88 @@ function ReviewScreen({ queue, answers, reviewIndex, setReviewIndex, onRestart }
   const correct = answers.filter((a, i) => a.selected === queue[i]!.most_voted).length
   const incorrect = answers.filter((a, i) => a.selected !== null && a.selected !== queue[i]!.most_voted).length
   const skipped = answers.filter(a => a.selected === null).length
-  const score = correct / queue.length
-  const passed = score >= PASS_THRESHOLD
-  const pct = Math.round(score * 100)
+  const pct = queue.length > 0 ? Math.round((correct / queue.length) * 100) : 0
+  const passed = pct >= PASS_THRESHOLD * 100
+  const color = passed ? 'text-ok' : 'text-bad'
+  const barColor = passed ? 'bg-ok' : 'bg-bad'
 
   if (!showDetail) {
     return (
-      <div className="max-w-lg mx-auto space-y-5">
-        {/* Score card */}
-        <div className={`rounded-2xl p-8 text-center shadow-sm border ${passed ? 'bg-green-50 border-green-300' : 'bg-red-50 border-red-300'}`}>
-          <div className={`text-6xl font-black mb-2 ${passed ? 'text-green-700' : 'text-red-600'}`}>{pct}%</div>
-          <div className={`text-2xl font-bold mb-1 ${passed ? 'text-green-700' : 'text-red-700'}`}>
-            {passed ? 'PASSED' : 'FAILED'}
-          </div>
-          <div className="text-sm text-gray-500">Passing threshold: 70%</div>
+      <div className="py-7 pb-20">
+        <button
+          onClick={onRestart}
+          className="block mb-12 font-mono text-[10px] tracking-[0.15em] uppercase text-muted hover:text-ink transition-colors"
+        >
+          ← New Exam
+        </button>
+
+        <div className={`font-sans text-[clamp(72px,20vw,112px)] font-black tracking-tighter leading-none ${color}`}>
+          {pct}%
+        </div>
+        <div className={`font-mono text-sm font-bold tracking-[0.2em] uppercase mt-2 ${color}`}>
+          {passed ? 'Passed' : 'Failed'}
+        </div>
+        <div className="font-mono text-[9px] text-dim tracking-[0.1em] uppercase mt-1.5 mb-10">Threshold: 70%</div>
+
+        <div className="h-0.5 bg-line relative mb-1.5">
+          <div className={`absolute left-0 top-0 h-0.5 ${barColor} transition-all`} style={{ width: `${pct}%` }} />
+          <div className="absolute -top-1 left-[70%] w-px h-2.5 bg-dim" />
+        </div>
+        <div className="flex justify-between mb-10">
+          <span className="font-mono text-[9px] text-dimmer">0%</span>
+          <span className="font-mono text-[9px] text-dim">70%</span>
+          <span className="font-mono text-[9px] text-dimmer">100%</span>
         </div>
 
-        {/* Breakdown */}
-        <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm">
-          <div className="grid grid-cols-3 gap-4 text-center">
-            <div>
-              <div className="text-3xl font-bold text-green-700">{correct}</div>
-              <div className="text-sm text-gray-500">Correct</div>
+        <div className="grid grid-cols-3 border border-line mb-10">
+          {[
+            { label: 'Correct', val: correct, color: 'text-ok' },
+            { label: 'Wrong', val: incorrect, color: 'text-bad' },
+            { label: 'Skipped', val: skipped, color: 'text-muted' },
+          ].map((s, i) => (
+            <div key={s.label} className={`py-5 px-3 text-center ${i < 2 ? 'border-r border-line' : ''}`}>
+              <div className={`font-mono text-[28px] font-bold ${s.color}`}>{s.val}</div>
+              <div className="font-mono text-[9px] text-dim tracking-[0.1em] uppercase mt-1.5">{s.label}</div>
             </div>
-            <div>
-              <div className="text-3xl font-bold text-red-600">{incorrect}</div>
-              <div className="text-sm text-gray-500">Incorrect</div>
-            </div>
-            <div>
-              <div className="text-3xl font-bold text-gray-400">{skipped}</div>
-              <div className="text-sm text-gray-500">Skipped</div>
-            </div>
-          </div>
-
-          {/* Score bar */}
-          <div className="mt-5">
-            <div className="w-full bg-gray-200 rounded-full h-3 relative">
-              <div
-                className={`h-3 rounded-full ${passed ? 'bg-green-500' : 'bg-red-500'}`}
-                style={{ width: `${pct}%` }}
-              />
-              <div className="absolute top-0 h-3 border-l-2 border-dashed border-gray-500" style={{ left: '70%' }} />
-            </div>
-            <div className="flex justify-between text-xs text-gray-400 mt-1">
-              <span>0%</span>
-              <span className="text-gray-600 font-medium">70% pass</span>
-              <span>100%</span>
-            </div>
-          </div>
+          ))}
         </div>
 
-        {/* Per-question summary grid */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 shadow-sm">
-          <p className="text-xs font-medium text-gray-500 uppercase tracking-wide mb-3">Question Results</p>
-          <div className="flex flex-wrap gap-1.5">
+        <div className="mb-8">
+          <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-3">Results — tap to review</div>
+          <div className="flex flex-wrap gap-1">
             {queue.map((q, i) => {
               const a = answers[i]!
               const isCorrect = a.selected === q.most_voted
               const isSkipped = a.selected === null
-              let cls = 'w-8 h-8 text-xs font-semibold rounded flex items-center justify-center cursor-pointer '
-              if (isSkipped) cls += 'bg-gray-100 text-gray-500 border border-gray-300'
-              else if (isCorrect) cls += 'bg-green-100 text-green-800 border border-green-300'
-              else cls += 'bg-red-100 text-red-700 border border-red-300'
+              let cls = 'bg-surface text-dimmer border border-line'
+              if (!isSkipped) cls = isCorrect ? 'bg-ok/[0.08] text-ok border border-ok/30' : 'bg-bad/[0.08] text-bad border border-bad/30'
               return (
                 <button
                   key={i}
-                  className={cls}
-                  onClick={() => { setReviewIndex(i); setShowDetail(true) }}
-                  title={isSkipped ? 'Skipped' : isCorrect ? 'Correct' : `You: ${a.selected} · Correct: ${q.most_voted}`}
+                  onClick={() => {
+                    setReviewIndex(i)
+                    setShowDetail(true)
+                  }}
+                  className={`w-8 h-8 flex items-center justify-center font-mono text-[11px] font-semibold ${cls}`}
                 >
                   {i + 1}
                 </button>
               )
             })}
           </div>
-          <p className="text-xs text-gray-400 mt-2">Click any question to review it</p>
         </div>
 
-        <div className="flex gap-3">
+        <div className="flex gap-2">
           <button
-            onClick={() => { setReviewIndex(0); setShowDetail(true) }}
-            className="flex-1 py-2.5 border border-gray-300 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors"
+            onClick={() => {
+              setReviewIndex(0)
+              setShowDetail(true)
+            }}
+            className="flex-1 py-4 border border-line2 font-mono text-[10px] tracking-[0.12em] uppercase text-muted"
           >
-            Review All Answers
+            Review All
           </button>
-          <button
-            onClick={onRestart}
-            className="flex-1 py-2.5 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition-colors"
-          >
+          <button onClick={onRestart} className="flex-1 py-4 bg-ink text-bg font-mono text-[10px] font-bold tracking-[0.12em] uppercase">
             New Exam
           </button>
         </div>
@@ -412,86 +426,90 @@ function ReviewScreen({ queue, answers, reviewIndex, setReviewIndex, onRestart }
     )
   }
 
-  // Detail review view
   const q = queue[reviewIndex]!
   const a = answers[reviewIndex]!
   const isCorrect = a.selected === q.most_voted
   const isSkipped = a.selected === null
   const disputed = isDisputed(q)
+  const stColor = isSkipped ? 'text-muted' : isCorrect ? 'text-ok' : 'text-bad'
+  const stLabel = isSkipped ? 'SKIPPED' : isCorrect ? 'CORRECT' : 'WRONG'
 
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
-      <div className="flex items-center gap-3">
-        <button onClick={() => setShowDetail(false)} className="text-sm text-blue-600 hover:underline">
-          ← Back to results
+    <div className="py-7 pb-20">
+      <div className="flex justify-between items-center mb-8">
+        <button onClick={() => setShowDetail(false)} className="font-mono text-[10px] tracking-[0.15em] uppercase text-muted hover:text-ink transition-colors">
+          ← Results
         </button>
-        <span className="text-sm text-gray-400">{reviewIndex + 1} / {queue.length}</span>
+        <span className="font-mono text-[11px] text-dim">
+          {reviewIndex + 1} / {queue.length}
+        </span>
       </div>
 
-      <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-5">
-        <div className="flex flex-wrap gap-2">
-          {isSkipped
-            ? <span className="px-2 py-0.5 text-xs font-semibold bg-gray-100 text-gray-600 rounded-full border border-gray-300">Skipped</span>
-            : isCorrect
-              ? <span className="px-2 py-0.5 text-xs font-semibold bg-green-100 text-green-700 rounded-full border border-green-300">✓ Correct</span>
-              : <span className="px-2 py-0.5 text-xs font-semibold bg-red-100 text-red-700 rounded-full border border-red-300">✗ Incorrect</span>
-          }
-          {disputed && (
-            <span className="px-2 py-0.5 text-xs font-semibold bg-orange-100 text-orange-700 rounded-full border border-orange-300">⚠ Disputed</span>
-          )}
-        </div>
-
-        <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
-
-        <QuestionImages images={q.images} />
-
-        {isVisualQuestion(q.options) ? (
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-1">
-            <p className="font-semibold">Visual / drag-and-drop question</p>
-            <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
-              View on ExamTopics →
-            </a>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {Object.entries(q.options).map(([letter, text]) => {
-              let cls = 'w-full text-left px-4 py-3 rounded-lg border text-sm '
-              if (letter === q.most_voted) cls += 'bg-green-50 border-green-500 text-green-900 font-medium'
-              else if (letter === a.selected && !isCorrect) cls += 'bg-red-50 border-red-400 text-red-800'
-              else cls += 'bg-gray-50 border-gray-200 text-gray-500'
-              return (
-                <div key={letter} className={cls}>
-                  <span className="font-semibold mr-2">{letter}.</span>{text}
-                  {letter === q.most_voted && <span className="ml-2 text-xs text-green-700 font-semibold">✓ Correct</span>}
-                  {letter === a.selected && !isCorrect && <span className="ml-2 text-xs text-red-600 font-semibold">✗ Your answer</span>}
-                </div>
-              )
-            })}
-          </div>
-        )}
-
-        <div>
-          <h3 className="text-sm font-semibold text-gray-700 mb-2">Community Discussion</h3>
-          <DiscussionPanel discussion={q.discussion} isDisputed={disputed} />
-        </div>
-
-        <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs text-blue-500 hover:underline">
-          View on ExamTopics →
-        </a>
+      <div className="flex gap-2.5 items-center mb-4">
+        <span className="font-mono text-[10px] text-dim tracking-[0.1em]">
+          T{parseTopicNumber(q.question_no)} · Q{String(parseQuestionNumber(q.question_no)).padStart(2, '0')}
+        </span>
+        <span className={`font-mono text-[10px] font-bold tracking-[0.1em] uppercase ${stColor}`}>{stLabel}</span>
+        {disputed && <span className="font-mono text-[9px] text-accent tracking-[0.1em] uppercase">Disputed</span>}
       </div>
 
-      <div className="flex justify-between">
+      <p className="text-[15px] leading-[1.7] font-medium mb-7">{cleanQuestion(q.question, q.options)}</p>
+
+      <QuestionImages images={q.images} />
+
+      {isVisualQuestion(q.options) ? (
+        <div className="border border-line2 p-5 mb-7 space-y-2">
+          <p className="font-mono text-[10px] tracking-[0.1em] uppercase text-accent">Visual question</p>
+          <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block font-mono text-[10px] text-accent hover:opacity-80">
+            View on ExamTopics →
+          </a>
+        </div>
+      ) : (
+        <div className="flex flex-col gap-0.5 mb-7">
+          {Object.entries(q.options).map(([letter, text]) => {
+            const isCor = letter === q.most_voted
+            const isWrong = letter === a.selected && !isCorrect
+            let bg = 'bg-bg', bc = 'border-[#111]', col = 'text-dimmer'
+            let badge = ''
+            if (isCor) {
+              bg = 'bg-ok/[0.07]'; bc = 'border-ok'; col = 'text-ink'; badge = '✓'
+            } else if (isWrong) {
+              bg = 'bg-bad/[0.07]'; bc = 'border-bad'; col = 'text-[#b87070]'; badge = '✗ yours'
+            }
+            return (
+              <div key={letter} className={`px-4 py-3.5 flex gap-3 items-start border ${bg} ${bc} ${col}`}>
+                <span className="font-mono text-xs text-dim shrink-0 min-w-[18px] leading-none">{letter}</span>
+                <span className="flex-1 text-[13px] leading-[1.6]">{text}</span>
+                {badge && (
+                  <span className={`font-mono text-[9px] shrink-0 whitespace-nowrap ${isCor ? 'text-ok' : 'text-bad'}`}>{badge}</span>
+                )}
+              </div>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="mb-7">
+        <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-2.5">Discussion</div>
+        <DiscussionPanel discussion={q.discussion} isDisputed={disputed} />
+      </div>
+
+      <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block mb-7 font-mono text-[10px] text-accent hover:opacity-80">
+        View on ExamTopics →
+      </a>
+
+      <div className="flex gap-2">
         <button
-          onClick={() => setReviewIndex(i => Math.max(0, i - 1))}
+          onClick={() => setReviewIndex(Math.max(0, reviewIndex - 1))}
           disabled={reviewIndex === 0}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-sm font-medium disabled:opacity-40 hover:bg-gray-50 transition-colors"
+          className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted disabled:opacity-25 disabled:pointer-events-none"
         >
           ← Prev
         </button>
         <button
-          onClick={() => setReviewIndex(i => Math.min(queue.length - 1, i + 1))}
+          onClick={() => setReviewIndex(Math.min(queue.length - 1, reviewIndex + 1))}
           disabled={reviewIndex >= queue.length - 1}
-          className="px-5 py-2 rounded-lg border border-gray-300 text-sm font-medium disabled:opacity-40 hover:bg-gray-50 transition-colors"
+          className="flex-1 py-3.5 border border-line font-mono text-[10px] tracking-[0.1em] uppercase text-muted disabled:opacity-25 disabled:pointer-events-none"
         >
           Next →
         </button>

@@ -1,37 +1,39 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import type { Question, Status } from '../types'
-import { getProgress, getStats, resetProgress } from '../lib/progress'
+import type { ProgressStore, Question, Status } from '../types'
+import { fetchProgress, getStats, resetProgress } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, getTopicList, cleanQuestion } from '../lib/utils'
 
 type Props = {
   questions: Question[]
   examCode: string
+  examLabel: string
+  examName: string
 }
 
-const STATUS_COLORS: Record<Status, string> = {
-  unseen: 'bg-gray-100 text-gray-600 border-gray-200',
-  correct: 'bg-green-100 text-green-700 border-green-200',
-  incorrect: 'bg-red-100 text-red-700 border-red-200',
-  flagged: 'bg-yellow-100 text-yellow-700 border-yellow-200',
+const STATUS_COLOR: Record<Status, string> = {
+  unseen: 'text-dim',
+  correct: 'text-ok',
+  incorrect: 'text-bad',
+  flagged: 'text-accent',
 }
 
-export default function QuestionList({ questions, examCode }: Props) {
+export default function QuestionList({ questions, examCode, examLabel, examName }: Props) {
   const [search, setSearch] = useState('')
   const [topicFilter, setTopicFilter] = useState<number | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<Status | 'all'>('all')
-  const [progress, setProgress] = useState<ReturnType<typeof getProgress>>({})
+  const [progress, setProgress] = useState<ProgressStore>({})
 
-  const refreshProgress = useCallback(() => setProgress(getProgress(examCode)), [examCode])
+  const refreshProgress = useCallback(() => {
+    fetchProgress(examCode).then(setProgress).catch(() => setProgress({}))
+  }, [examCode])
 
   useEffect(() => {
     refreshProgress()
-    const onStorage = () => refreshProgress()
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  }, [refreshProgress])
 
   const topics = getTopicList(questions)
-  const stats = getStats(examCode, questions.length)
+  const stats = getStats(progress, questions.length)
+  const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
 
   const filtered = questions.filter(q => {
     if (topicFilter !== 'all' && parseTopicNumber(q.question_no) !== topicFilter) return false
@@ -44,58 +46,79 @@ export default function QuestionList({ questions, examCode }: Props) {
     return true
   })
 
-  function handleReset() {
+  async function handleReset() {
     if (window.confirm('Reset all progress? This cannot be undone.')) {
-      resetProgress(examCode)
+      await resetProgress(examCode)
       refreshProgress()
     }
   }
 
-  const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
+  if (questions.length === 0) {
+    return (
+      <div className="py-16 text-center font-mono text-[10px] tracking-[0.15em] uppercase text-dim">
+        No questions loaded yet.
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-6">
-      {/* Stats */}
-      {questions.length > 0 && (
-        <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-sm">
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-semibold text-gray-900">Progress</h2>
-            <button onClick={handleReset} className="text-xs text-red-500 hover:underline">
-              Reset
-            </button>
-          </div>
-          <div className="w-full bg-gray-200 rounded-full h-2.5 mb-3">
-            <div className="bg-green-500 h-2.5 rounded-full" style={{ width: `${pct}%` }} />
-          </div>
-          <div className="grid grid-cols-4 gap-3 text-center text-sm">
-            {[
-              { label: 'Correct', val: stats.correct, color: 'text-green-700' },
-              { label: 'Incorrect', val: stats.incorrect, color: 'text-red-700' },
-              { label: 'Flagged', val: stats.flagged, color: 'text-yellow-700' },
-              { label: 'Unseen', val: stats.unseen, color: 'text-gray-600' },
-            ].map(s => (
-              <div key={s.label}>
-                <div className={`font-bold text-lg ${s.color}`}>{s.val}</div>
-                <div className="text-gray-500">{s.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
+    <div className="py-7 pb-20">
+      <div className="flex items-center justify-between mb-10">
+        <a href="/" className="font-mono text-[10px] tracking-[0.15em] uppercase text-muted hover:text-ink transition-colors">
+          ← Exams
+        </a>
+        <button onClick={handleReset} className="font-mono text-[10px] tracking-[0.15em] uppercase text-dim hover:text-bad transition-colors">
+          Reset
+        </button>
+      </div>
 
-      {/* Filters */}
-      <div className="flex flex-wrap gap-3">
-        <input
-          type="text"
-          placeholder="Search questions…"
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="flex-1 min-w-48 px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-        />
+      <h1 className="font-sans text-[clamp(48px,13vw,64px)] font-black uppercase leading-[1.0] tracking-tighter mb-2">
+        {examLabel}
+      </h1>
+      <p className="text-[13px] text-muted mb-7">{examName}</p>
+
+      <div className="grid grid-cols-4 border border-line mb-7">
+        {[
+          { label: 'OK', val: stats.correct, color: 'text-ok' },
+          { label: 'WRONG', val: stats.incorrect, color: 'text-bad' },
+          { label: 'FLAG', val: stats.flagged, color: 'text-accent' },
+          { label: 'NEW', val: stats.unseen, color: 'text-muted' },
+        ].map((s, i) => (
+          <div key={s.label} className={`py-4 px-2.5 text-center ${i < 3 ? 'border-r border-line' : ''}`}>
+            <div className={`font-mono text-[22px] font-bold ${s.color}`}>{s.val}</div>
+            <div className="font-mono text-[9px] text-dim tracking-[0.1em] uppercase mt-1">{s.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="h-px bg-line relative mb-7">
+        <div className="absolute left-0 top-0 h-px bg-accent" style={{ width: `${pct}%` }} />
+      </div>
+
+      <div className="flex border border-line mb-7">
+        <a href={`/${examCode}/quiz`} className="flex-1 py-3 px-2 text-center font-mono text-[10px] tracking-[0.1em] uppercase text-accent border-r border-line">
+          Quiz
+        </a>
+        <a href={`/${examCode}/flashcards`} className="flex-1 py-3 px-2 text-center font-mono text-[10px] tracking-[0.1em] uppercase text-muted border-r border-line">
+          Cards
+        </a>
+        <a href={`/${examCode}/exam`} className="flex-1 py-3 px-2 text-center font-mono text-[10px] tracking-[0.1em] uppercase text-muted">
+          Exam
+        </a>
+      </div>
+
+      <input
+        type="text"
+        placeholder="Search questions…"
+        value={search}
+        onChange={e => setSearch(e.target.value)}
+        className="w-full h-11 px-4 bg-surface border border-line border-b-0 text-ink text-sm outline-none"
+      />
+      <div className="flex mb-6">
         <select
           value={topicFilter}
           onChange={e => setTopicFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 h-10 px-3 bg-surface border border-line border-r-0 text-muted font-mono text-[10px] tracking-[0.08em] uppercase outline-none"
         >
           <option value="all">All Topics</option>
           {topics.map(t => (
@@ -105,67 +128,52 @@ export default function QuestionList({ questions, examCode }: Props) {
         <select
           value={statusFilter}
           onChange={e => setStatusFilter(e.target.value as Status | 'all')}
-          className="px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="flex-1 h-10 px-3 bg-surface border border-line text-muted font-mono text-[10px] tracking-[0.08em] uppercase outline-none"
         >
-          <option value="all">All Status</option>
+          <option value="all">All</option>
           <option value="unseen">Unseen</option>
           <option value="correct">Correct</option>
-          <option value="incorrect">Incorrect</option>
+          <option value="incorrect">Wrong</option>
           <option value="flagged">Flagged</option>
         </select>
       </div>
 
-      {questions.length === 0 && (
-        <div className="text-center py-16 text-gray-500">
-          No questions loaded yet. Run the scraper and rebuild the site.
-        </div>
-      )}
+      <div className="font-mono text-[10px] tracking-[0.1em] uppercase text-dim mb-3">
+        {filtered.length} question{filtered.length !== 1 ? 's' : ''}
+      </div>
 
-      {/* List */}
-      <div className="text-sm text-gray-500">{filtered.length} question{filtered.length !== 1 ? 's' : ''}</div>
-      <div className="space-y-2">
-        {filtered.map((q, i) => {
-          const qStatus = (progress as ReturnType<typeof getProgress>)[q.url]?.status ?? 'unseen'
+      <div className="border-t border-line">
+        {filtered.map(q => {
+          const qStatus = progress[q.url]?.status ?? 'unseen'
           const disputed = isDisputed(q)
           const topicNum = parseTopicNumber(q.question_no)
           const qNum = parseQuestionNumber(q.question_no)
           const globalIndex = questions.indexOf(q)
 
           return (
-            <div
-              key={q.url}
-              className="bg-white border border-gray-200 rounded-lg p-4 flex items-start gap-4 hover:border-blue-300 transition-colors"
-            >
+            <div key={q.url} className="flex items-center gap-3 py-3.5 border-b border-surface">
               <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <span className="text-xs text-gray-500 font-medium">
-                    T{topicNum} Q{qNum}
+                <div className="flex gap-2 items-center mb-1">
+                  <span className="font-mono text-[10px] text-dim">
+                    T{topicNum}·Q{String(qNum).padStart(2, '0')}
                   </span>
-                  <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${STATUS_COLORS[qStatus]}`}>
+                  <span className={`font-mono text-[9px] tracking-[0.1em] uppercase ${STATUS_COLOR[qStatus]}`}>
                     {qStatus}
                   </span>
                   {disputed && (
-                    <span className="text-xs px-2 py-0.5 rounded-full border font-medium bg-orange-100 text-orange-700 border-orange-200">
-                      ⚠ disputed
-                    </span>
+                    <span className="font-mono text-[9px] tracking-[0.1em] uppercase text-accent">disputed</span>
                   )}
                 </div>
-                <p className="text-sm text-gray-800 line-clamp-2">{cleanQuestion(q.question, q.options)}</p>
+                <p className="text-[12px] text-muted whitespace-nowrap overflow-hidden text-ellipsis">
+                  {cleanQuestion(q.question, q.options)}
+                </p>
               </div>
-              <div className="flex flex-col gap-1 shrink-0">
-                <a
-                  href={`/quiz?start=${globalIndex}`}
-                  className="text-xs px-3 py-1.5 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition-colors text-center"
-                >
-                  Quiz
-                </a>
-                <a
-                  href={`/flashcards?start=${globalIndex}`}
-                  className="text-xs px-3 py-1.5 border border-gray-300 text-gray-700 rounded-lg font-medium hover:border-blue-400 transition-colors text-center"
-                >
-                  Card
-                </a>
-              </div>
+              <a
+                href={`/${examCode}/quiz?start=${globalIndex}`}
+                className="shrink-0 font-mono text-[9px] tracking-[0.1em] uppercase text-accent border border-accent/40 py-2.5 px-2.5"
+              >
+                Quiz
+              </a>
             </div>
           )
         })}

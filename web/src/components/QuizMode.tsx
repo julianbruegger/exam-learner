@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import type { Question, Status } from '../types'
-import { getProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import type { ProgressStore, Question, Status } from '../types'
+import { fetchProgress, setQuestionStatus, toggleFlag } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 import QuestionImages from './QuestionImages'
@@ -8,25 +8,36 @@ import QuestionImages from './QuestionImages'
 type Props = {
   questions: Question[]
   examCode: string
+  examLabel: string
   initialFilter?: Status | 'all'
 }
 
-export default function QuizMode({ questions, examCode, initialFilter = 'all' }: Props) {
+const FILTERS = ['all', 'unseen', 'incorrect', 'flagged'] as const
+
+export default function QuizMode({ questions, examCode, examLabel, initialFilter = 'all' }: Props) {
   const [filter, setFilter] = useState<Status | 'all'>(initialFilter)
   const [queue, setQueue] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
   const [selected, setSelected] = useState<string | null>(null)
   const [revealed, setRevealed] = useState(false)
-  const [progress, setProgress] = useState<ReturnType<typeof getProgress>>({})
+  const [progress, setProgress] = useState<ProgressStore>({})
+  const progressRef = useRef<ProgressStore>({})
+  const [progressLoaded, setProgressLoaded] = useState(false)
 
-  const refreshProgress = useCallback(() => setProgress(getProgress(examCode)), [examCode])
+  const refreshProgress = useCallback(() => {
+    fetchProgress(examCode).then(p => {
+      progressRef.current = p
+      setProgress(p)
+      setProgressLoaded(true)
+    }).catch(() => setProgressLoaded(true))
+  }, [examCode])
 
   useEffect(() => {
     refreshProgress()
-  }, [])
+  }, [refreshProgress])
 
   useEffect(() => {
-    const store = getProgress(examCode)
+    const store = progressRef.current
     const filtered =
       filter === 'all'
         ? questions
@@ -35,47 +46,39 @@ export default function QuizMode({ questions, examCode, initialFilter = 'all' }:
     setIndex(0)
     setSelected(null)
     setRevealed(false)
-  }, [filter, questions])
+  }, [filter, questions, progressLoaded])
 
   if (questions.length === 0) {
     return (
-      <div className="text-center py-16 text-gray-500">
-        No questions loaded yet. Run the scraper and place the JSON in{' '}
-        <code className="bg-gray-100 px-1 rounded">src/data/questions.json</code>.
+      <div className="py-16 text-center font-mono text-[10px] tracking-[0.15em] uppercase text-dim">
+        No questions loaded yet.
       </div>
     )
   }
 
-  if (queue.length === 0) {
-    return (
-      <div className="text-center py-16 text-gray-500">
-        No questions match the current filter.{' '}
-        <button onClick={() => setFilter('all')} className="text-blue-600 underline">
-          Show all
-        </button>
-      </div>
-    )
-  }
-
-  const q = queue[index]!
-  const disputed = isDisputed(q)
-  const topicNum = parseTopicNumber(q.question_no)
-  const qNum = parseQuestionNumber(q.question_no)
-  const totalVotes = Object.values(q.vote_counts ?? {}).reduce((s, v) => s + Number(v), 0)
-  const currentStatus = (progress as ReturnType<typeof getProgress>)[q.url]?.status ?? 'unseen'
-  const visual = isVisualQuestion(q.options)
+  const q = queue[index]
+  const disputed = q ? isDisputed(q) : false
+  const topicNum = q ? parseTopicNumber(q.question_no) : 0
+  const qNum = q ? parseQuestionNumber(q.question_no) : 0
+  const totalVotes = q ? Object.values(q.vote_counts ?? {}).reduce((s, v) => s + Number(v), 0) : 0
+  const currentStatus = q ? (progress[q.url]?.status ?? 'unseen') : 'unseen'
+  const visual = q ? isVisualQuestion(q.options) : false
+  const isLast = index >= queue.length - 1
 
   function handleSelect(letter: string) {
     if (revealed) return
     setSelected(letter)
   }
 
-  function handleReveal() {
-    if (!selected || revealed) return
+  async function handleReveal() {
+    if (!q) return
+    if (!visual && (!selected || revealed)) return
     setRevealed(true)
-    const isCorrect = selected === q.most_voted
-    setQuestionStatus(examCode, q.url, isCorrect ? 'correct' : 'incorrect', selected)
-    refreshProgress()
+    if (!visual && selected) {
+      const isCorrect = selected === q.most_voted
+      await setQuestionStatus(examCode, q.url, isCorrect ? 'correct' : 'incorrect', selected)
+      refreshProgress()
+    }
   }
 
   function handleNext() {
@@ -84,196 +87,201 @@ export default function QuizMode({ questions, examCode, initialFilter = 'all' }:
     setRevealed(false)
   }
 
-  function handleFlag() {
-    toggleFlag(examCode, q.url)
+  async function handleFlag() {
+    if (!q) return
+    await toggleFlag(examCode, q.url)
     refreshProgress()
   }
 
-  const isLast = index >= queue.length - 1
-
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Filter bar */}
-      <div className="flex flex-wrap gap-2 text-sm">
-        {(['all', 'unseen', 'incorrect', 'flagged'] as const).map(f => (
+    <div className="py-7 pb-20">
+      <div className="flex justify-between items-center mb-7">
+        <a href={`/${examCode}/`} className="font-mono text-[10px] tracking-[0.15em] uppercase text-muted hover:text-ink transition-colors">
+          ← {examLabel}
+        </a>
+        <span className="font-mono text-[11px] text-dim">
+          {queue.length > 0 ? `${index + 1} / ${queue.length}` : '— / —'}
+        </span>
+      </div>
+
+      <div className="flex gap-1.5 flex-wrap mb-7">
+        {FILTERS.map(f => (
           <button
             key={f}
             onClick={() => setFilter(f)}
-            className={`px-3 py-1 rounded-full border font-medium transition-colors ${
-              filter === f
-                ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-gray-600 border-gray-300 hover:border-blue-400'
+            className={`font-mono text-[9px] tracking-[0.12em] uppercase py-1.5 px-3 border transition-colors ${
+              filter === f ? 'bg-ink text-bg border-ink' : 'bg-transparent text-dim border-line2'
             }`}
           >
-            {f.charAt(0).toUpperCase() + f.slice(1)}
+            {f}
           </button>
         ))}
       </div>
 
-      {/* Progress counter */}
-      <div className="text-sm text-gray-500">
-        Question {index + 1} / {queue.length} &nbsp;·&nbsp; Topic {topicNum} Q{qNum}
-      </div>
-
-      {/* Question card */}
-      <div className="bg-white border border-gray-200 rounded-xl p-6 shadow-sm space-y-5">
-        {/* Badges */}
-        <div className="flex flex-wrap gap-2">
-          {disputed && (
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-orange-100 text-orange-700 rounded-full border border-orange-300">
-              ⚠ Disputed
+      {q ? (
+        <>
+          <div className="flex gap-2 items-center mb-4">
+            <span className="font-mono text-[10px] text-dim tracking-[0.1em]">
+              T{topicNum} · Q{String(qNum).padStart(2, '0')}
             </span>
-          )}
-          {currentStatus !== 'unseen' && (
-            <span
-              className={`inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border ${
-                currentStatus === 'correct'
-                  ? 'bg-green-100 text-green-700 border-green-300'
-                  : currentStatus === 'incorrect'
-                  ? 'bg-red-100 text-red-700 border-red-300'
-                  : 'bg-yellow-100 text-yellow-700 border-yellow-300'
-              }`}
-            >
-              {currentStatus}
-            </span>
-          )}
-        </div>
-
-        {/* Question text */}
-        <p className="text-gray-900 leading-relaxed">{cleanQuestion(q.question, q.options)}</p>
-
-        {/* Exhibit / visual images */}
-        <QuestionImages images={q.images} />
-
-        {/* Options */}
-        {visual ? (
-          <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg text-sm text-amber-800 space-y-2">
-            <p className="font-semibold">Visual / drag-and-drop question</p>
-            <p className="text-amber-700">
-              {q.images && q.images.length > 0
-                ? 'The answer is shown in the image(s) above. See the discussion for details.'
-                : "The answer requires an image that can't be shown here. See the discussion below or view the original."}
-            </p>
-            <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block text-blue-600 hover:underline text-xs">
-              View on ExamTopics →
-            </a>
-          </div>
-        ) : (
-          <div className="space-y-2">
-            {Object.entries(q.options).map(([letter, text]) => {
-              let style =
-                'w-full text-left px-4 py-3 rounded-lg border text-sm transition-colors '
-              if (!revealed) {
-                style +=
-                  selected === letter
-                    ? 'bg-blue-50 border-blue-500 text-blue-900 font-medium'
-                    : 'bg-gray-50 border-gray-200 hover:border-blue-300 text-gray-800 cursor-pointer'
-              } else {
-                if (letter === q.most_voted) {
-                  style += 'bg-green-50 border-green-500 text-green-900 font-medium'
-                } else if (letter === selected && letter !== q.most_voted) {
-                  style += 'bg-red-50 border-red-400 text-red-800'
-                } else {
-                  style += 'bg-gray-50 border-gray-200 text-gray-500'
-                }
-              }
-              return (
-                <button key={letter} className={style} onClick={() => handleSelect(letter)}>
-                  <span className="font-semibold mr-2">{letter}.</span>
-                  {text}
-                </button>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Reveal / Next */}
-        {!revealed ? (
-          <button
-            onClick={visual ? () => setRevealed(true) : handleReveal}
-            disabled={!visual && !selected}
-            className="w-full py-2.5 rounded-lg bg-blue-600 text-white font-semibold text-sm disabled:opacity-40 hover:bg-blue-700 transition-colors"
-          >
-            {visual ? 'Show Discussion' : 'Reveal Answer'}
-          </button>
-        ) : (
-          <div className="space-y-4">
-            {/* Community answer + votes */}
-            <div className="p-4 bg-gray-50 rounded-lg border border-gray-200 space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="text-xs text-gray-500 uppercase tracking-wide">Community answer</span>
-                  <p className="font-bold text-gray-900 mt-0.5">{q.community_answer || q.most_voted || '—'}</p>
-                </div>
-                <button
-                  onClick={handleFlag}
-                  className={`text-sm px-3 py-1 rounded border transition-colors ${
-                    currentStatus === 'flagged'
-                      ? 'bg-yellow-100 text-yellow-700 border-yellow-300'
-                      : 'bg-white text-gray-600 border-gray-300 hover:border-yellow-400'
-                  }`}
-                >
-                  {currentStatus === 'flagged' ? '🚩 Flagged' : '🚩 Flag'}
-                </button>
-              </div>
-
-              {/* Vote bar chart */}
-              {totalVotes > 0 && (
-                <div className="space-y-1">
-                  <p className="text-xs text-gray-500">Community votes ({totalVotes} total)</p>
-                  {Object.entries(q.vote_counts ?? {})
-                    .sort(([, a], [, b]) => Number(b) - Number(a))
-                    .map(([letter, count]) => {
-                      const pct = Math.round((Number(count) / totalVotes) * 100)
-                      return (
-                        <div key={letter} className="flex items-center gap-2 text-xs">
-                          <span className="w-4 font-semibold text-gray-700">{letter}</span>
-                          <div className="flex-1 bg-gray-200 rounded-full h-2">
-                            <div
-                              className={`h-2 rounded-full ${
-                                letter === q.most_voted ? 'bg-green-500' : 'bg-gray-400'
-                              }`}
-                              style={{ width: `${pct}%` }}
-                            />
-                          </div>
-                          <span className="w-10 text-right text-gray-600">{pct}%</span>
-                        </div>
-                      )
-                    })}
-                </div>
-              )}
-            </div>
-
-            {/* Discussion */}
-            <div>
-              <h3 className="text-sm font-semibold text-gray-700 mb-2">Community Discussion</h3>
-              <DiscussionPanel discussion={q.discussion} isDisputed={disputed} />
-            </div>
-
-            <a
-              href={q.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block text-xs text-blue-500 hover:underline"
-            >
-              View on ExamTopics →
-            </a>
-
-            {isLast ? (
-              <div className="text-center text-green-700 font-semibold py-2">
-                You've completed all questions in this filter!
-              </div>
-            ) : (
-              <button
-                onClick={handleNext}
-                className="w-full py-2.5 rounded-lg bg-gray-800 text-white font-semibold text-sm hover:bg-gray-900 transition-colors"
+            {disputed && (
+              <span className="font-mono text-[9px] text-accent tracking-[0.1em] uppercase">Disputed</span>
+            )}
+            {currentStatus !== 'unseen' && (
+              <span
+                className={`font-mono text-[9px] tracking-[0.1em] uppercase ${
+                  currentStatus === 'correct' ? 'text-ok' : currentStatus === 'incorrect' ? 'text-bad' : 'text-accent'
+                }`}
               >
-                Next Question →
-              </button>
+                {currentStatus}
+              </span>
             )}
           </div>
-        )}
-      </div>
+
+          <p className="text-[15px] leading-[1.7] font-medium mb-7">{cleanQuestion(q.question, q.options)}</p>
+
+          <QuestionImages images={q.images} />
+
+          {visual ? (
+            <div className="border border-line2 p-5 mb-5 space-y-2">
+              <p className="font-mono text-[10px] tracking-[0.1em] uppercase text-accent">Visual question</p>
+              <p className="text-[12px] text-muted leading-relaxed">
+                {q.images && q.images.length > 0
+                  ? 'The answer is shown in the image(s) above. See the discussion for details.'
+                  : "This question requires an image that can't be shown here. See the discussion below or view the original."}
+              </p>
+              <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block font-mono text-[10px] text-accent hover:opacity-80">
+                View on ExamTopics →
+              </a>
+            </div>
+          ) : (
+            <div className="flex flex-col gap-0.5 mb-5">
+              {Object.entries(q.options).map(([letter, text]) => {
+                let bg = 'bg-bg', bc = 'border-[#1E1E1E]', col = 'text-ink'
+                let badge = ''
+                if (!revealed) {
+                  if (selected === letter) bc = 'border-accent'
+                } else {
+                  if (letter === q.most_voted) {
+                    bg = 'bg-ok/[0.07]'; bc = 'border-ok'; badge = '✓'
+                  } else if (letter === selected && letter !== q.most_voted) {
+                    bg = 'bg-bad/[0.07]'; bc = 'border-bad'; col = 'text-[#b87070]'; badge = '✗ yours'
+                  } else {
+                    col = 'text-dimmer'; bc = 'border-[#111]'
+                  }
+                }
+                return (
+                  <button
+                    key={letter}
+                    onClick={() => handleSelect(letter)}
+                    disabled={revealed}
+                    className={`w-full text-left px-4 py-3.5 flex gap-3 items-start border ${bg} ${bc} ${col} ${revealed ? 'cursor-default' : 'cursor-pointer'} transition-colors`}
+                  >
+                    <span className="font-mono text-xs text-dim shrink-0 min-w-[18px] leading-none">{letter}</span>
+                    <span className="flex-1 text-[13px] leading-[1.6]">{text}</span>
+                    {badge && (
+                      <span className={`font-mono text-[9px] shrink-0 whitespace-nowrap ${letter === q.most_voted ? 'text-ok' : 'text-bad'}`}>
+                        {badge}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
+
+          {!revealed ? (
+            <button
+              onClick={handleReveal}
+              disabled={!visual && !selected}
+              className="w-full py-4 font-mono text-[11px] tracking-[0.15em] uppercase border border-accent text-accent disabled:opacity-40 disabled:border-line2 disabled:text-dim transition-colors"
+            >
+              {visual ? 'Show Discussion' : 'Reveal Answer'}
+            </button>
+          ) : (
+            <div className="space-y-4">
+              <div className="border border-line p-5">
+                <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-2.5">Community Answer</div>
+                <div className="flex justify-between items-center">
+                  <span className="font-mono text-[44px] font-bold text-ok tracking-tight leading-none">
+                    {q.most_voted || '—'}
+                  </span>
+                  <button
+                    onClick={handleFlag}
+                    className={`font-mono text-[9px] tracking-[0.12em] uppercase py-2.5 px-3.5 border whitespace-nowrap ${
+                      currentStatus === 'flagged' ? 'text-accent border-accent' : 'text-dim border-line2'
+                    }`}
+                  >
+                    {currentStatus === 'flagged' ? 'Unflag' : 'Flag'}
+                  </button>
+                </div>
+                {q.community_answer && q.community_answer !== q.most_voted && (
+                  <p className="text-[12px] text-muted mt-3 leading-relaxed">{q.community_answer}</p>
+                )}
+              </div>
+
+              {totalVotes > 0 && (
+                <div>
+                  <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-3">
+                    {totalVotes} community votes
+                  </div>
+                  <div className="flex flex-col gap-2">
+                    {Object.entries(q.vote_counts ?? {})
+                      .sort(([, a], [, b]) => Number(b) - Number(a))
+                      .map(([letter, count]) => {
+                        const p = Math.round((Number(count) / totalVotes) * 100)
+                        return (
+                          <div key={letter} className="flex items-center gap-2.5">
+                            <span className="font-mono text-[11px] text-dim w-3.5 shrink-0">{letter}</span>
+                            <div className="flex-1 h-0.5 bg-line relative">
+                              <div
+                                className={`absolute left-0 top-0 h-0.5 ${letter === q.most_voted ? 'bg-ok' : 'bg-dimmer'}`}
+                                style={{ width: `${p}%` }}
+                              />
+                            </div>
+                            <span className="font-mono text-[10px] text-dim w-9 text-right shrink-0">{p}%</span>
+                          </div>
+                        )
+                      })}
+                  </div>
+                </div>
+              )}
+
+              <div>
+                <div className="font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-2.5">Discussion</div>
+                <DiscussionPanel discussion={q.discussion} isDisputed={disputed} />
+              </div>
+
+              <a href={q.url} target="_blank" rel="noopener noreferrer" className="inline-block font-mono text-[10px] text-accent hover:opacity-80">
+                View on ExamTopics →
+              </a>
+
+              {isLast ? (
+                <div className="text-center border border-line2 py-4.5 p-4">
+                  <span className="font-mono text-[10px] text-ok tracking-[0.15em] uppercase">✓ Filter Complete</span>
+                </div>
+              ) : (
+                <button
+                  onClick={handleNext}
+                  className="w-full py-4 bg-ink text-bg font-mono text-[11px] tracking-[0.2em] font-bold uppercase"
+                >
+                  Next Question →
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      ) : (
+        <div className="py-16 text-center">
+          <p className="font-mono text-[10px] text-dim tracking-[0.15em] uppercase mb-4">No questions in filter</p>
+          <button
+            onClick={() => setFilter('all')}
+            className="font-mono text-[9px] text-accent tracking-[0.12em] uppercase border border-accent/50 py-2.5 px-4"
+          >
+            Show All
+          </button>
+        </div>
+      )}
     </div>
   )
 }

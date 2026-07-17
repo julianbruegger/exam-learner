@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react'
+import { EXAMS } from '../data/exams'
+import { migrateLocalProgress } from '../lib/progress'
 
 type AuthState =
   | { status: 'loading' }
@@ -17,11 +19,12 @@ export default function PasswordGate() {
     fetch('/auth/me.php', { credentials: 'same-origin' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        setAuth(
-          data?.username
-            ? { status: 'authenticated', username: data.username }
-            : { status: 'unauthenticated' }
-        )
+        if (data?.username) {
+          setAuth({ status: 'authenticated', username: data.username })
+          migrateLocalProgress(EXAMS.map(e => e.code))
+        } else {
+          setAuth({ status: 'unauthenticated' })
+        }
       })
       .catch(() => setAuth({ status: 'unauthenticated' }))
   }, [])
@@ -42,7 +45,9 @@ export default function PasswordGate() {
       if (!res.ok) {
         setError(data.error ?? 'Something went wrong')
       } else {
-        setAuth({ status: 'authenticated', username: data.username })
+        // Reload so sibling islands (already mounted, possibly fetched
+        // progress while unauthenticated) refetch with the new session.
+        location.reload()
       }
     } catch {
       setError('Network error')
@@ -54,56 +59,61 @@ export default function PasswordGate() {
   if (auth.status === 'authenticated') return null
 
   return (
-    <div className="fixed inset-0 z-50 bg-gray-50 flex items-center justify-center px-4">
+    <div className="fixed inset-0 z-50 bg-bg flex items-center justify-center px-[22px]">
       {auth.status === 'loading' ? (
-        <p className="text-sm text-gray-400">Loading…</p>
+        <p className="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">Loading…</p>
       ) : (
-        <div className="bg-white border border-gray-200 rounded-2xl shadow-sm p-8 w-full max-w-sm space-y-6">
-          <div className="text-center">
-            <div className="text-3xl mb-3">🔒</div>
-            <h1 className="text-xl font-bold text-gray-900">Study Portal</h1>
-            <p className="text-sm text-gray-500 mt-1">
-              {mode === 'login' ? 'Sign in to continue' : 'Create an account'}
-            </p>
+        <div className="w-full max-w-sm">
+          <div className="text-center mb-10">
+            <span className="block font-mono text-[10px] tracking-[0.2em] uppercase text-dim mb-4">Study Portal</span>
+            <h1 className="font-sans text-[36px] font-black uppercase leading-none tracking-tight">
+              {mode === 'login' ? 'Sign in.' : 'Sign up.'}
+            </h1>
           </div>
-          <form onSubmit={submit} className="space-y-4">
+          <form onSubmit={submit} className="space-y-3">
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Username</label>
+              <label className="block font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-2">
+                Username
+              </label>
               <input
                 type="text"
                 value={username}
                 onChange={e => { setUsername(e.target.value); setError('') }}
                 autoComplete="username"
                 required
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-11 px-4 bg-surface border border-line text-ink text-sm outline-none focus:border-line2 transition-colors"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-700 mb-1">Password</label>
+              <label className="block font-mono text-[9px] tracking-[0.15em] uppercase text-dim mb-2">
+                Password
+              </label>
               <input
                 type="password"
                 value={password}
                 onChange={e => { setPassword(e.target.value); setError('') }}
                 autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                 required
-                className="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full h-11 px-4 bg-surface border border-line text-ink text-sm outline-none focus:border-line2 transition-colors"
               />
             </div>
-            {error && <p className="text-xs text-red-600">{error}</p>}
+            {error && (
+              <p className="font-mono text-[10px] tracking-[0.1em] uppercase text-bad">{error}</p>
+            )}
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2 px-4 bg-blue-600 text-white text-sm font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+              className="w-full py-4 bg-ink text-bg font-mono text-[11px] font-bold tracking-[0.2em] uppercase disabled:opacity-40 transition-opacity"
             >
-              {submitting ? '…' : mode === 'login' ? 'Sign in' : 'Create account'}
+              {submitting ? '…' : mode === 'login' ? 'Enter' : 'Create Account'}
             </button>
           </form>
-          <p className="text-xs text-center text-gray-500">
-            {mode === 'login' ? "Don't have an account? " : 'Already have an account? '}
+          <p className="text-center mt-6 font-mono text-[10px] tracking-[0.1em] uppercase text-dim">
+            {mode === 'login' ? 'No account? ' : 'Have an account? '}
             <button
               type="button"
               onClick={() => { setMode(m => m === 'login' ? 'register' : 'login'); setError('') }}
-              className="text-blue-600 hover:underline"
+              className="text-accent hover:opacity-80 transition-opacity"
             >
               {mode === 'login' ? 'Sign up' : 'Sign in'}
             </button>
