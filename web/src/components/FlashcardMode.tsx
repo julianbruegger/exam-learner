@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useCallback } from 'react'
-import type { Question } from '../types'
-import { getProgress, toggleFlag } from '../lib/progress'
+import React, { useState, useEffect, useCallback, useRef } from 'react'
+import type { ProgressStore, Question } from '../types'
+import { fetchProgress, toggleFlag } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, cleanQuestion, isVisualQuestion } from '../lib/utils'
 import DiscussionPanel from './DiscussionPanel'
 
@@ -18,16 +18,24 @@ export default function FlashcardMode({ questions, examCode, examLabel }: Props)
   const [queue, setQueue] = useState<Question[]>([])
   const [index, setIndex] = useState(0)
   const [flipped, setFlipped] = useState(false)
-  const [progress, setProgress] = useState<ReturnType<typeof getProgress>>({})
+  const [progress, setProgress] = useState<ProgressStore>({})
+  const progressRef = useRef<ProgressStore>({})
+  const [progressLoaded, setProgressLoaded] = useState(false)
 
-  const refreshProgress = useCallback(() => setProgress(getProgress(examCode)), [examCode])
+  const refreshProgress = useCallback(() => {
+    fetchProgress(examCode).then(p => {
+      progressRef.current = p
+      setProgress(p)
+      setProgressLoaded(true)
+    }).catch(() => setProgressLoaded(true))
+  }, [examCode])
 
   useEffect(() => {
     refreshProgress()
-  }, [])
+  }, [refreshProgress])
 
   useEffect(() => {
-    const store = getProgress(examCode)
+    const store = progressRef.current
     const filtered =
       filter === 'all'
         ? questions
@@ -35,7 +43,7 @@ export default function FlashcardMode({ questions, examCode, examLabel }: Props)
     setQueue(filtered)
     setIndex(0)
     setFlipped(false)
-  }, [filter, questions])
+  }, [filter, questions, progressLoaded])
 
   if (questions.length === 0) {
     return (
@@ -47,9 +55,9 @@ export default function FlashcardMode({ questions, examCode, examLabel }: Props)
 
   const q = queue[index]
 
-  function handleFlag() {
+  async function handleFlag() {
     if (!q) return
-    toggleFlag(examCode, q.url)
+    await toggleFlag(examCode, q.url)
     refreshProgress()
   }
 

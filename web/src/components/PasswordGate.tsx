@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from 'react'
+import { EXAMS } from '../data/exams'
+import { migrateLocalProgress } from '../lib/progress'
 
 type AuthState =
   | { status: 'loading' }
@@ -17,11 +19,12 @@ export default function PasswordGate() {
     fetch('/auth/me.php', { credentials: 'same-origin' })
       .then(r => (r.ok ? r.json() : null))
       .then(data => {
-        setAuth(
-          data?.username
-            ? { status: 'authenticated', username: data.username }
-            : { status: 'unauthenticated' }
-        )
+        if (data?.username) {
+          setAuth({ status: 'authenticated', username: data.username })
+          migrateLocalProgress(EXAMS.map(e => e.code))
+        } else {
+          setAuth({ status: 'unauthenticated' })
+        }
       })
       .catch(() => setAuth({ status: 'unauthenticated' }))
   }, [])
@@ -42,7 +45,9 @@ export default function PasswordGate() {
       if (!res.ok) {
         setError(data.error ?? 'Something went wrong')
       } else {
-        setAuth({ status: 'authenticated', username: data.username })
+        // Reload so sibling islands (already mounted, possibly fetched
+        // progress while unauthenticated) refetch with the new session.
+        location.reload()
       }
     } catch {
       setError('Network error')

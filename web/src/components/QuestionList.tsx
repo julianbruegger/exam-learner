@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react'
-import type { Question, Status } from '../types'
-import { getProgress, getStats, resetProgress } from '../lib/progress'
+import type { ProgressStore, Question, Status } from '../types'
+import { fetchProgress, getStats, resetProgress } from '../lib/progress'
 import { isDisputed, parseTopicNumber, parseQuestionNumber, getTopicList, cleanQuestion } from '../lib/utils'
 
 type Props = {
@@ -21,19 +21,18 @@ export default function QuestionList({ questions, examCode, examLabel, examName 
   const [search, setSearch] = useState('')
   const [topicFilter, setTopicFilter] = useState<number | 'all'>('all')
   const [statusFilter, setStatusFilter] = useState<Status | 'all'>('all')
-  const [progress, setProgress] = useState<ReturnType<typeof getProgress>>({})
+  const [progress, setProgress] = useState<ProgressStore>({})
 
-  const refreshProgress = useCallback(() => setProgress(getProgress(examCode)), [examCode])
+  const refreshProgress = useCallback(() => {
+    fetchProgress(examCode).then(setProgress).catch(() => setProgress({}))
+  }, [examCode])
 
   useEffect(() => {
     refreshProgress()
-    const onStorage = () => refreshProgress()
-    window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
-  }, [])
+  }, [refreshProgress])
 
   const topics = getTopicList(questions)
-  const stats = getStats(examCode, questions.length)
+  const stats = getStats(progress, questions.length)
   const pct = stats.total > 0 ? Math.round((stats.correct / stats.total) * 100) : 0
 
   const filtered = questions.filter(q => {
@@ -47,9 +46,9 @@ export default function QuestionList({ questions, examCode, examLabel, examName 
     return true
   })
 
-  function handleReset() {
+  async function handleReset() {
     if (window.confirm('Reset all progress? This cannot be undone.')) {
-      resetProgress(examCode)
+      await resetProgress(examCode)
       refreshProgress()
     }
   }
