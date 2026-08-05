@@ -30,4 +30,10 @@ export const EXAMS: ExamMeta[] = [
     name: 'Microsoft Information Protection Administrator',
     provider: 'microsoft',
   },
+  {
+    code: '1y0-312',
+    label: '1Y0-312',
+    name: 'Citrix Virtual Apps and Desktops 7 Advanced Administration',
+    provider: 'citrix',
+  },
 ]

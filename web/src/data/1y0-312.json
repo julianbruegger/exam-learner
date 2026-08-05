@@ -1,0 +1,472 @@
+[
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33880-exam-1y0-312-topic-1-question-1-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 1 discussion",
+    "question": "A Citrix Engineer configured SAML authentication for Domain A without implementing Citrix Federated Authentication Service (FAS). There are two domains, Domain A and Domain B. What will happen to Single Sign-on while launching Citrix apps?",
+    "options": {
+      "A": "work for users from Domain A and NOT for users from Domain B",
+      "B": "work for users from Domain B and NOT for users from Domain A",
+      "C": "work for the users from Domain A and Domain B",
+      "D": "NOT work for the users from Domain A and Domain B"
+    },
+    "vote_counts": {},
+    "most_voted": "B",
+    "community_answer": "B. work for users from Domain B and NOT for users from Domain A",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33882-exam-1y0-312-topic-1-question-2-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 2 discussion",
+    "question": "A Citrix Engineer is managing a large environment with a single Citrix Virtual Apps and Desktops site with multiple zones such as a Primary zone and 3 Satellite zones. Virtual Delivery Agents (VDAs) are available for all applications in all 3 Satellite zones. An application 'app1' has its application database located in Satellite zone 1. As a sovereign mandate, it is desirable that this application database should NOT be accessible from zones 2 and 3. The application does NOT create any database cache and cannot work if the database is NOT reachable. The outage is acceptable for complying with the sovereign mandate. Which zone preference should the engineer configure to achieve this setup?",
+    "options": {
+      "A": "Mandatory application home to Satellite zone 1",
+      "B": "User home to Satellite zone 1",
+      "D": "Application home to Satellite zone 1"
+    },
+    "vote_counts": {},
+    "most_voted": "A",
+    "community_answer": "A. Mandatory application home to Satellite zone 1",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/30930-exam-1y0-312-topic-1-question-3-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 3 discussion",
+    "question": "A Citrix Engineer noticed that a Citrix Virtual Apps and Desktops environment lost connection to the SQL servers where the Citrix databases are running. Due to this, the Site has become unmanaged and first-time users CANNOT connect to their Citrix Virtual Apps & Desktops resources. The setup was recently upgraded from Citrix Virtual Apps and Desktops 7.11 to Citrix Virtual Apps and Desktops 7.15 CU4. What should the engineer do to minimize the impact of the SQL outage?",
+    "options": {
+      "A": "Enable Connection Leasing",
+      "B": "Enable IntelliCache",
+      "C": "Enable Local Host Cache",
+      "D": "Configure Citrix Database Cache"
+    },
+    "vote_counts": {},
+    "most_voted": "C",
+    "community_answer": "C. Enable Local Host Cache",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/80347-exam-1y0-312-topic-1-question-4-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 4 discussion",
+    "question": "A Citrix Engineer wants to enable the 'Log Off Web Portal When Session is Launched' feature within Workspace Environment Management (WEM) transformer settings. What does the engineer need to do prior to enabling this feature?",
+    "options": {
+      "A": "Set Workspace control to NOT automatically reconnect to the sessions when users log onto StoreFront.",
+      "B": "Set Workspace control settings to log off from session when users log off from StoreFront.",
+      "C": "Set Workspace control to automatically reconnect to the sessions when users log onto StoreFront.",
+      "D": "Set Workspace control settings to NOT log off a session when users log off from StoreFront."
+    },
+    "vote_counts": {},
+    "most_voted": "D",
+    "community_answer": "D. Set Workspace control settings to NOT log off a session when users log off from StoreFront.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/82944-exam-1y0-312-topic-1-question-6-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 6 discussion",
+    "question": "Which two statements are true for a Workspace Environment Management (WEM) configuration set? (Choose two.)",
+    "options": {
+      "A": "A WEM Agent can point to more than one WEM configuration set.",
+      "B": "The Environmental Settings within the WEM Administration Console are per machine, NOT per user.",
+      "C": "Multiple configuration sets are needed in cases of different global settings for different agents.",
+      "D": "A configuration set is related to a Citrix Virtual Desktops site and is NOT an independent entity."
+    },
+    "vote_counts": {},
+    "most_voted": "BC",
+    "community_answer": "B. The Environmental Settings within the WEM Administration Console are per machine, NOT per user.; C. Multiple configuration sets are needed in cases of different global settings for different agents.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33840-exam-1y0-312-topic-1-question-7-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 7 discussion",
+    "question": "A newly created Citrix Virtual Apps and Desktops site has sensitive information. The users consistently use different browsers for their daily tasks. A Citrix Engineer is looking for ways to minimize attacks like ransomware, phishing, and session hijacking. Which two steps can the engineer take to minimize attacks without interfering with user productivity?",
+    "options": {
+      "A": "Disable access to specific browsers.",
+      "B": "Disable all the user plugins.",
+      "C": "Implement HTTP Strict Transport Security (HSTS).",
+      "D": "Use HTTP response headers to send security policies to endpoint browsers."
+    },
+    "vote_counts": {},
+    "most_voted": "BD",
+    "community_answer": "B. Disable all the user plugins.; D. Use HTTP response headers to send security policies to endpoint browsers.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/80353-exam-1y0-312-topic-1-question-10-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 10 discussion",
+    "question": "Which file is used to store a subscription on the StoreFront server?",
+    "options": {
+      "A": "PersistentDictionary.edb",
+      "B": "Web.config",
+      "C": "Subscription.txt",
+      "D": "Style.csv"
+    },
+    "vote_counts": {},
+    "most_voted": "A",
+    "community_answer": "A. PersistentDictionary.edb",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33182-exam-1y0-312-topic-1-question-11-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 11 discussion",
+    "question": "Which database high availability option does Citrix recommend for Workspace Environment Management (WEM)?",
+    "options": {
+      "A": "Always On",
+      "B": "Mirroring",
+      "C": "Replication",
+      "D": "Clustering"
+    },
+    "vote_counts": {},
+    "most_voted": "A",
+    "community_answer": "A. Always On",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33740-exam-1y0-312-topic-1-question-12-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 12 discussion",
+    "question": "A Citrix Engineer is managing a large Citrix Virtual Apps and Desktops environment with three sites. Users connecting to applications and VDI machines in these sites are using a common Citrix ADC Gateway. The engineer wants to configure peripheral federation and port redirection policies for secure access to the site resources. Which feature should the engineer use to configure policies centrally only once and avoid configuring them on each site?",
+    "options": {
+      "A": "SmartAccess",
+      "B": "SmartCheck",
+      "C": "SmartTools",
+      "D": "SmartControl"
+    },
+    "vote_counts": {},
+    "most_voted": "D",
+    "community_answer": "D. SmartControl",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/82958-exam-1y0-312-topic-1-question-13-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 13 discussion",
+    "question": "An existing setup of session recording has stopped working. After investigating, a Citrix Engineer finds that the Session Recording Agent cannot connect to the Session Recording Server. The following error is displayed: 'The underlying connection was closed. Could not establish a trust relationship for the SSL/TLS secure channel.' Which two issues could cause this error? (Choose two.)",
+    "options": {
+      "A": "The Session Recording server is down or unavailable to accept requests.",
+      "B": "The sessions are started but a request for a record policy evaluation was NOT made.",
+      "C": "The server hosting the Session Recording Agent does NOT have a CA certificate.",
+      "D": "The Session Recording server is using a certificate signed by a CA that the server hosting the Session Recording Agent does NOT trust."
+    },
+    "vote_counts": {},
+    "most_voted": "CD",
+    "community_answer": "C. The server hosting the Session Recording Agent does NOT have a CA certificate.; D. The Session Recording server is using a certificate signed by a CA that the server hosting the Session Recording Agent does NOT trust.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/87049-exam-1y0-312-topic-1-question-15-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 15 discussion",
+    "question": "A Citrix Engineer created four application layers with different applications at different time stamps: App Layer A 'Microsoft Office Professional' 15/08/2019, 14:28; App Layer B 'Adobe Acrobat Reader and Cisco Webex' 14/07/2019, 11:45; App Layer C 'Active Directory Users & Computers, Citrix Studio' 20/08/2019, 16:10; App Layer D 'Google Chrome and GoToMeeting' 27/07/2019, 10:35. Which layer would hold the highest priority in this scenario?",
+    "options": {
+      "A": "App Layer A",
+      "B": "App Layer D",
+      "C": "App Layer B",
+      "D": "App Layer C"
+    },
+    "vote_counts": {},
+    "most_voted": "D",
+    "community_answer": "D. App Layer C",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31224-exam-1y0-312-topic-1-question-18-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 18 discussion",
+    "question": "Which three considerations are accurate regarding the Enterprise Layer Manager (ELM) server? (Choose three.)",
+    "options": {
+      "A": "It hosts the SMB file share for the Elastic Layers data.",
+      "B": "It manages and maintains copies of all layers and layered images.",
+      "C": "It is a Windows-based virtual appliance maintained on the hypervisor.",
+      "D": "It hosts the Citrix App Layering Management Web Console.",
+      "E": "It coordinates all communication within the Citrix App Layering imaging process.",
+      "F": "It hosts the secondary file share for User Layer profile data."
+    },
+    "vote_counts": {},
+    "most_voted": "ABC",
+    "community_answer": "A. It hosts the SMB file share for the Elastic Layers data.; B. It manages and maintains copies of all layers and layered images.; C. It is a Windows-based virtual appliance maintained on the hypervisor.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33188-exam-1y0-312-topic-1-question-20-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 20 discussion",
+    "question": "Which three considerations are accurate when adding Active Directory (AD) objects to a Workspace Environment Management (WEM) Configuration set? (Choose three.)",
+    "options": {
+      "A": "Multiple users can be added at the same time by separating names with semicolons.",
+      "B": "Individual or multiple AD users can be added to the WEM console but NOT groups.",
+      "C": "Machine objects can be added using the Add Object button or Add OU button.",
+      "D": "Objects must be configured in WEM before actions can be applied to them.",
+      "E": "Item Priority can be assigned to user or OU objects but NOT to machine objects."
+    },
+    "vote_counts": {},
+    "most_voted": "CDE",
+    "community_answer": "C. Machine objects can be added using the Add Object button or Add OU button.; D. Objects must be configured in WEM before actions can be applied to them.; E. Item Priority can be assigned to user or OU objects but NOT to machine objects.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/87050-exam-1y0-312-topic-1-question-23-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 23 discussion",
+    "question": "A Citrix Engineer is using the Citrix Profile Management Health Status feature within the Workspace Environment Management (WEM) environment. Which file should the engineer review for results of these health checks to identify specific issues?",
+    "options": {
+      "A": "AuthManConfig.xml",
+      "B": "UpmConfigCheckOutput.xml",
+      "C": "UserProfileManager.log",
+      "D": "#_pm_config.log"
+    },
+    "vote_counts": {},
+    "most_voted": "B",
+    "community_answer": "B. UpmConfigCheckOutput.xml",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/97366-exam-1y0-312-topic-1-question-24-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 24 discussion",
+    "question": "A large company recently acquired a smaller company, and a Citrix Engineer needs to add more resources in the environment, so that all users can access the published resources. The engineer has planned to add six more StoreFront servers to the existing StoreFront server group with four StoreFront servers. The engineer found that the scalability declined after reaching the seventh StoreFront. What should the engineer increase in the StoreFront server group to prevent issues in the scalability?",
+    "options": {
+      "A": "The RAM for the initial StoreFront servers before adding more servers.",
+      "B": "The CPUs allocated to the initial StoreFront servers, before adding more servers.",
+      "C": "The RAM for the six new StoreFront servers.",
+      "D": "The CPUs allocated for the six new StoreFront servers."
+    },
+    "vote_counts": {},
+    "most_voted": "B",
+    "community_answer": "B. The CPUs allocated to the initial StoreFront servers, before adding more servers.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/33196-exam-1y0-312-topic-1-question-25-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 25 discussion",
+    "question": "Which two statements are true regarding the creation of OS Layers with Citrix App Layering? (Choose two.)",
+    "options": {
+      "A": "When there is a need to update the OS of a layered image, it is ideal to create a new OS Layer.",
+      "B": "Virtual machines built as the OS Layer should be joined to a functional Active Directory domain within the infrastructure that will be utilized.",
+      "C": "The Windows Updates feature should be left enabled within the OS Layer in case any new updates occur once the OS Layer is deployed.",
+      "D": "Any Microsoft products that are updated by the Windows Updates feature should be included in the OS Layer.",
+      "E": "For best performance, complete a clean installation of the Windows operating system when building an OS Layer."
+    },
+    "vote_counts": {},
+    "most_voted": "DE",
+    "community_answer": "D. Any Microsoft products that are updated by the Windows Updates feature should be included in the OS Layer.; E. For best performance, complete a clean installation of the Windows operating system when building an OS Layer.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31016-exam-1y0-312-topic-1-question-26-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 26 discussion",
+    "question": "A Citrix Engineer is working on an existing Citrix Virtual Apps and Desktops environment with two Delivery Controllers each in Primary zone and Secondary zone located in two different datacenters respectively. Due to an outage in the Primary zone datacenter, both Delivery Controllers in the Primary zone failed to start. Which three statements will be true in this scenario? (Choose three.)",
+    "options": {
+      "A": "Site performance will increasingly degrade until the Delivery Controllers in the Primary zone become available.",
+      "B": "Connections to Virtual Delivery Agent (VDA) machines in the Secondary zone cannot be made.",
+      "C": "Studio cannot connect to the site.",
+      "D": "Connections to Virtual Delivery Agent (VDA) machines in the Primary zone cannot be made."
+    },
+    "vote_counts": {},
+    "most_voted": "ACD",
+    "community_answer": "A. Site performance will increasingly degrade until the Delivery Controllers in the Primary zone become available.; C. Studio cannot connect to the site.; D. Connections to Virtual Delivery Agent (VDA) machines in the Primary zone cannot be made.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/36184-exam-1y0-312-topic-1-question-29-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 29 discussion",
+    "question": "What does a Citrix Engineer need to consider when upgrading the Workspace Environment Management (WEM) Administration Console?",
+    "options": {
+      "A": "The PowerShell command New-DatabaseConfiguration must be run prior to updating the Administration Console.",
+      "B": "The Agent must be upgraded prior to upgrading the Administration Console.",
+      "C": "The associated .DLL files must be updated using the command-line interface after upgrading the Administration Console.",
+      "D": "The infrastructure service and the database must be upgraded prior to upgrading the Administration Console."
+    },
+    "vote_counts": {},
+    "most_voted": "D",
+    "community_answer": "D. The infrastructure service and the database must be upgraded prior to upgrading the Administration Console.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/34007-exam-1y0-312-topic-1-question-30-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 30 discussion",
+    "question": "Within Workspace Environment Management (WEM), the engineer needs to increase the default Active Directory search timeout value of __________ under the __________ option of Active Directory Objects to correct this issue.",
+    "options": {
+      "A": "1000; Advanced",
+      "B": "1000; Rules",
+      "C": "500; Advanced",
+      "D": "500; Rules"
+    },
+    "vote_counts": {},
+    "most_voted": "A",
+    "community_answer": "A. 1000; Advanced",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/34282-exam-1y0-312-topic-1-question-32-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 32 discussion",
+    "question": "Which User Layer requires the least amount of administrative effort to store user settings limited to Microsoft Outlook data and settings for a hosted shared desktop solution based on Windows Server 2012?",
+    "options": {
+      "A": "Session Office 365",
+      "B": "Citrix Profile Management with Full",
+      "C": "Full",
+      "D": "Office 365"
+    },
+    "vote_counts": {},
+    "most_voted": "A",
+    "community_answer": "A. Session Office 365",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31020-exam-1y0-312-topic-1-question-34-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 34 discussion",
+    "question": "Which two statements are true for Workspace Environment Management (WEM) Memory Management? (Choose two.)",
+    "options": {
+      "A": "WEM will NOT release the process's excess RAM to the page file when the process becomes idle.",
+      "B": "WEM can exclude specific processes from being optimized.",
+      "C": "WEM calculates how much RAM a process is using and the minimum amount of RAM a process needs.",
+      "D": "WEM optimizes specific applications during a desktop session based on priority."
+    },
+    "vote_counts": {},
+    "most_voted": "BC",
+    "community_answer": "B. WEM can exclude specific processes from being optimized.; C. WEM calculates how much RAM a process is using and the minimum amount of RAM a process needs.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/34011-exam-1y0-312-topic-1-question-35-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 35 discussion",
+    "question": "A Citrix Engineer needs to upgrade a large Citrix Virtual Apps and Desktops environment to a higher version. The engineer is looking for information on Delivery Controller and Virtual Delivery Agent (VDA) machine Microsoft hotfixes and service packs along with the site information and the License Server information. Which tool should the engineer use to extract the required information?",
+    "options": {
+      "A": "Citrix Diagnostic Facility (CDF) Control",
+      "B": "Citrix Director",
+      "C": "Citrix Diagnostic Facility (CDF) Monitor",
+      "D": "Citrix Scout"
+    },
+    "vote_counts": {},
+    "most_voted": "D",
+    "community_answer": "D. Citrix Scout",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/82925-exam-1y0-312-topic-1-question-36-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 36 discussion",
+    "question": "What does a Citrix Engineer need to know when adding a new StoreFront server, in terms of StoreFront scalability?",
+    "options": {
+      "A": "StoreFront server groups containing a combination of operating systems are supported.",
+      "B": "All servers in a server group must reside in the same location.",
+      "C": "All servers in a server group can reside in multiple locations.",
+      "D": "StoreFront server groups containing a combination of StoreFront versions are supported."
+    },
+    "vote_counts": {},
+    "most_voted": "C",
+    "community_answer": "C. All servers in a server group can reside in multiple locations.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31344-exam-1y0-312-topic-1-question-37-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 37 discussion",
+    "question": "A Citrix Engineer needs to integrate the current Citrix Gateway with the StoreFront servers. During the wizard setup, the engineer was asked to add two Secure Ticket Authority (STA) servers as Citrix leading practice for high availability. The engineer should add two __________ servers as STA servers to accomplish this.",
+    "options": {
+      "A": "Delivery Controller",
+      "B": "StoreFront",
+      "C": "Citrix Cloud Connector",
+      "D": "Domain Controller"
+    },
+    "vote_counts": {},
+    "most_voted": "C",
+    "community_answer": "C. Citrix Cloud Connector",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/34014-exam-1y0-312-topic-1-question-38-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 38 discussion",
+    "question": "A Citrix Engineer administering a Citrix Virtual Apps and Desktops environment is experiencing inconsistency with Virtual Delivery Agent (VDA) registration, with the issue resulting from intermittent problems with the Windows services on the VDA machine and the Delivery Controller. Which set of Citrix services should the engineer troubleshoot to find the root cause?",
+    "options": {
+      "A": "BrokerAgent.exe and BrokerService.exe",
+      "B": "BrokerAgent.exe and Citrix.Host.exe",
+      "C": "BrokerService.exe and Citrix.Host.exe",
+      "D": "PicaSvc2.exe and BrokerService.exe"
+    },
+    "vote_counts": {},
+    "most_voted": "A",
+    "community_answer": "A. BrokerAgent.exe and BrokerService.exe",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31022-exam-1y0-312-topic-1-question-39-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 39 discussion",
+    "question": "A Citrix Engineer needs to make a change to the OS Layer that is currently used in several layered images with different application layers. Which two steps should the engineer take to make the necessary changes to the OS Layer and the layered images while minimizing administrative effort? (Choose two.)",
+    "options": {
+      "A": "Update all application layers associated with the existing OS Layer",
+      "B": "Recreate all application layers associated with the existing OS Layer",
+      "C": "Create new templates that include the required layers",
+      "D": "Update the existing OS Layer with the needed changes",
+      "E": "Update all templates that include the existing OS Layer",
+      "F": "Create a new OS Layer with the needed changes"
+    },
+    "vote_counts": {},
+    "most_voted": "DE",
+    "community_answer": "D. Update the existing OS Layer with the needed changes; E. Update all templates that include the existing OS Layer",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/36734-exam-1y0-312-topic-1-question-40-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 40 discussion",
+    "question": "A Citrix Engineer is managing Virtual Delivery Agent (VDA) registrations in a Citrix Virtual Apps and Desktops environment. In which two types of deployments will the auto-update policy for VDA registration be self-managed? (Choose two.)",
+    "options": {
+      "A": "Deployments that use Citrix Provisioning with a write cache drive.",
+      "B": "Deployments that use the Delivery Controllers or Controller SIDs policy setting.",
+      "C": "Deployments that do NOT use Controller groups.",
+      "D": "Deployments that use ListOfSIDs."
+    },
+    "vote_counts": {},
+    "most_voted": "BD",
+    "community_answer": "B. Deployments that use the Delivery Controllers or Controller SIDs policy setting.; D. Deployments that use ListOfSIDs.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31023-exam-1y0-312-topic-1-question-44-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 44 discussion",
+    "question": "In which two situations should a Citrix Engineer consider using Elastic App Layers? (Choose two.)",
+    "options": {
+      "A": "A few managers need to be able to install applications when accessing a layered image.",
+      "B": "Specific applications have compatibility issues and are needed by all users in the company.",
+      "C": "A specific suite of applications exhibits performance issues for users.",
+      "D": "A specific application is only needed by a few users in the Marketing department.",
+      "E": "A number of custom Human Resource applications are utilized by a few managers within the company."
+    },
+    "vote_counts": {},
+    "most_voted": "DE",
+    "community_answer": "D. A specific application is only needed by a few users in the Marketing department.; E. A number of custom Human Resource applications are utilized by a few managers within the company.",
+    "discussion": [],
+    "images": []
+  },
+  {
+    "url": "https://www.examtopics.com/discussions/citrix/view/31255-exam-1y0-312-topic-1-question-48-discussion/",
+    "question_no": "Exam 1Y0-312 topic 1 question 48 discussion",
+    "question": "A Citrix Engineer is deploying a Citrix Virtual Apps and Desktops environment and noticed some Virtual Delivery Agent (VDA) machines are having registration issues. Which three items should the engineer review within the company infrastructure to determine the root cause of the issue? (Choose three.)",
+    "options": {
+      "A": "Time synchronization (NTP) configuration of the VDA machines with the domain",
+      "B": "The SSL certificates on the VDA machines and the Delivery Controller servers",
+      "C": "The VDA machines registry setting for ListOfDDCs entries",
+      "D": "DNS configurations on either the VDA machines or the Delivery Controller servers"
+    },
+    "vote_counts": {},
+    "most_voted": "ACD",
+    "community_answer": "A. Time synchronization (NTP) configuration of the VDA machines with the domain; C. The VDA machines registry setting for ListOfDDCs entries; D. DNS configurations on either the VDA machines or the Delivery Controller servers",
+    "discussion": [],
+    "images": []
+  }
+]
