@@ -166,7 +166,7 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
           ) : (
             <div className="flex flex-col gap-0.5 mb-5">
               {Object.entries(q.options).map(([letter, text]) => {
-                let bg = 'bg-bg', bc = 'border-[#1E1E1E]', col = 'text-ink'
+                let bg = 'bg-bg', bc = 'border-line2', col = 'text-ink'
                 let badge = ''
                 if (!revealed) {
                   if (selected === letter) bc = 'border-accent'
@@ -174,9 +174,9 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
                   if (letter === q.most_voted) {
                     bg = 'bg-ok/[0.07]'; bc = 'border-ok'; badge = '✓'
                   } else if (letter === selected && letter !== q.most_voted) {
-                    bg = 'bg-bad/[0.07]'; bc = 'border-bad'; col = 'text-[#b87070]'; badge = '✗ yours'
+                    bg = 'bg-bad/[0.07]'; bc = 'border-bad'; col = 'text-bad'; badge = '✗ yours'
                   } else {
-                    col = 'text-dimmer'; bc = 'border-[#111]'
+                    col = 'text-dimmer'; bc = 'border-line'
                   }
                 }
                 return (

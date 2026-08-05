@@ -118,11 +118,11 @@ export default function PasswordGate() {
               {mode === 'login' ? 'Sign up' : 'Sign in'}
             </button>
           </p>
-          <div className="pt-2 border-t border-gray-100">
+          <div className="pt-4 mt-4 border-t border-line">
             <button
               type="button"
               onClick={() => setAuth({ status: 'authenticated', username: 'Guest' })}
-              className="w-full py-2 px-4 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition-colors"
+              className="w-full py-2.5 px-4 font-mono text-[10px] tracking-[0.12em] uppercase text-dim hover:text-ink hover:bg-surface transition-colors"
             >
               Try without login →
             </button>

@@ -121,7 +121,7 @@ export default function FlashcardMode({ questions, examCode, examLabel }: Props)
                 ) : (
                   <div className="flex flex-col gap-0.5">
                     {Object.entries(q.options).map(([letter, text]) => (
-                      <div key={letter} className="py-2.5 px-3.5 bg-bg border border-[#141414] text-[12px] text-dim leading-relaxed flex gap-2">
+                      <div key={letter} className="py-2.5 px-3.5 bg-bg border border-line text-[12px] text-muted leading-relaxed flex gap-2">
                         <span className="font-mono text-[10px] text-dimmer shrink-0">{letter}</span>
                         <span>{text}</span>
                       </div>
