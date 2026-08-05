@@ -301,7 +301,7 @@ export default function PasswordGate() {
             <button
               type="button"
               onClick={continueAsGuest}
-              className="w-full py-2 px-4 font-mono text-[10px] tracking-[0.12em] uppercase text-dim hover:text-muted transition-colors"
+              className="w-full py-2.5 px-4 font-mono text-[10px] tracking-[0.12em] uppercase text-dim hover:text-ink hover:bg-surface transition-colors"
             >
               Try without login →
             </button>

@@ -1,6 +1,14 @@
 /** @type {import('tailwindcss').Config} */
+
+// Colors are driven by CSS custom properties (see Layout.astro) so the whole
+// palette can swap between dark and light themes at runtime. Each variable
+// holds space-separated RGB channels, wrapped here with <alpha-value> so that
+// Tailwind opacity modifiers (e.g. bg-ok/[0.07], border-accent/40) keep working.
+const withVar = (name) => `rgb(var(${name}) / <alpha-value>)`
+
 export default {
   content: ['./src/**/*.{astro,html,js,jsx,ts,tsx}'],
+  darkMode: ['selector', '[data-theme="dark"]'],
   theme: {
     extend: {
       fontFamily: {
@@ -8,17 +16,17 @@ export default {
         mono: ['"JetBrains Mono"', 'monospace'],
       },
       colors: {
-        bg: '#0A0A0A',
-        surface: '#0F0F0F',
-        line: '#1A1A1A',
-        line2: '#262626',
-        dim: '#404040',
-        dimmer: '#2A2A2A',
-        muted: '#737373',
-        ink: '#FAFAFA',
-        accent: '#FF3D00',
-        ok: '#4ADE80',
-        bad: '#F87171',
+        bg: withVar('--c-bg'),
+        surface: withVar('--c-surface'),
+        line: withVar('--c-line'),
+        line2: withVar('--c-line2'),
+        dim: withVar('--c-dim'),
+        dimmer: withVar('--c-dimmer'),
+        muted: withVar('--c-muted'),
+        ink: withVar('--c-ink'),
+        accent: withVar('--c-accent'),
+        ok: withVar('--c-ok'),
+        bad: withVar('--c-bad'),
       },
     },
   },
