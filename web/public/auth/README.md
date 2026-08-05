@@ -39,6 +39,10 @@ Mail is sent over authenticated SMTP. Provide these as **environment secrets**
 ## Database migration
 
 New installs: `mysql … < setup.sql`.
-Existing databases: apply `migrations/001_add_email_auth.sql` once (adds
-`email` + `email_verified` columns and the `email_tokens` table, and
-grandfathers existing accounts as verified).
+Existing databases: apply migrations in order, once each:
+- `migrations/001_add_email_auth.sql` — adds `email` + `email_verified` columns
+  and the `email_tokens` table, and grandfathers existing accounts as verified.
+- `migrations/002_add_admin.sql` — adds the `is_admin` flag plus the
+  `login_events` and `answer_events` tables for the `/admin` dashboard, and
+  seeds the first admin (edit the username in the file first). See
+  `public/admin/README.md`.

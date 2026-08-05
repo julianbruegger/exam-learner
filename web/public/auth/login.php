@@ -38,4 +38,18 @@ session_regenerate_id(true);
 $_SESSION['user_id'] = $user['id'];
 $_SESSION['username'] = $user['username'];
 
+// Record the sign-in for the admin dashboard's login history. Best-effort:
+// never let a logging hiccup block an otherwise-successful login.
+try {
+    $ip = $_SERVER['HTTP_X_FORWARDED_FOR'] ?? $_SERVER['REMOTE_ADDR'] ?? null;
+    if ($ip !== null) {
+        $ip = substr(trim(explode(',', $ip)[0]), 0, 45);
+    }
+    $ua = isset($_SERVER['HTTP_USER_AGENT']) ? substr($_SERVER['HTTP_USER_AGENT'], 0, 255) : null;
+    $pdo->prepare('INSERT INTO login_events (user_id, ip, user_agent) VALUES (?, ?, ?)')
+        ->execute([$user['id'], $ip, $ua]);
+} catch (Throwable $e) {
+    error_log('login_events insert failed: ' . $e->getMessage());
+}
+
 echo json_encode(['username' => $user['username']]);
