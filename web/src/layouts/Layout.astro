@@ -80,6 +80,9 @@ const { title, examCode, examLabel } = Astro.props
 
     <script>
       document.getElementById('logout-btn')?.addEventListener('click', async () => {
+        // Clear guest mode too, so "Try without login" users land back on the
+        // sign-in screen rather than being silently kept as guests.
+        localStorage.removeItem('auth_guest')
         await fetch('/auth/logout.php', { method: 'POST', credentials: 'same-origin' })
         location.reload()
       })

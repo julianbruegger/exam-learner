@@ -45,7 +45,10 @@ jobs:
           DB_NAME: ${{ secrets.DB_NAME }}
           DB_USER: ${{ secrets.DB_USER }}
           DB_PASS: ${{ secrets.DB_PASS }}
+          MAIL_SMTP: ${{ secrets.MAIL_SMTP }}
+          MAILUSER: ${{ secrets.MAILUSER }}
+          MAIL_PASS: ${{ secrets.MAIL_PASS }}
         run: |
-          printf '<?php\n$DB_HOST="%s";\n$DB_NAME="%s";\n$DB_USER="%s";\n$DB_PASS="%s";\n' \
-            "$DB_HOST" "$DB_NAME" "$DB_USER" "$DB_PASS" | \
+          printf '<?php\n$DB_HOST="%s";\n$DB_NAME="%s";\n$DB_USER="%s";\n$DB_PASS="%s";\nputenv("MAIL_SMTP=%s");\nputenv("MAILUSER=%s");\nputenv("MAIL_PASS=%s");\nputenv("APP_BASE_URL=https://learn.jubr.app");\n' \
+            "$DB_HOST" "$DB_NAME" "$DB_USER" "$DB_PASS" "$MAIL_SMTP" "$MAILUSER" "$MAIL_PASS" | \
             ssh ataciden@sl2228.web.hostpoint.ch "cat > /home/ataciden/auth_config.php"

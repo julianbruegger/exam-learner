@@ -1,59 +1,67 @@
 <?php
-require_once '/home/ataciden/auth_config.php';
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => true]);
-session_start();
-header('Content-Type: application/json');
-header('Cache-Control: no-store');
+require_once __DIR__ . '/_common.php';
+require_once __DIR__ . '/mailer.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    exit(json_encode(['error' => 'Method not allowed']));
-}
+start_secure_session();
+json_headers();
+require_post();
 
-$data = json_decode(file_get_contents('php://input'), true);
+$data = read_json_body();
 $username = trim($data['username'] ?? '');
+$email = trim($data['email'] ?? '');
 $password = $data['password'] ?? '';
 
 if (strlen($username) < 3 || strlen($username) > 50) {
-    http_response_code(400);
-    exit(json_encode(['error' => 'Username must be 3–50 characters']));
+    json_out(400, ['error' => 'Username must be 3–50 characters']);
 }
-
 if (!preg_match('/^[a-zA-Z0-9_]+$/', $username)) {
-    http_response_code(400);
-    exit(json_encode(['error' => 'Username may only contain letters, numbers, and underscores']));
+    json_out(400, ['error' => 'Username may only contain letters, numbers, and underscores']);
 }
-
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 255) {
+    json_out(400, ['error' => 'Enter a valid email address']);
+}
 if (strlen($password) < 8) {
-    http_response_code(400);
-    exit(json_encode(['error' => 'Password must be at least 8 characters']));
+    json_out(400, ['error' => 'Password must be at least 8 characters']);
 }
 
 try {
-    $pdo = new PDO(
-        "mysql:host={$DB_HOST};dbname={$DB_NAME};charset=utf8mb4",
-        $DB_USER, $DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
+    $pdo = db();
 } catch (PDOException $e) {
-    http_response_code(500);
-    exit(json_encode(['error' => 'Database error']));
+    json_out(500, ['error' => 'Database error']);
 }
 
 $stmt = $pdo->prepare('SELECT id FROM users WHERE username = ?');
 $stmt->execute([$username]);
 if ($stmt->fetch()) {
-    http_response_code(409);
-    exit(json_encode(['error' => 'Username already taken']));
+    json_out(409, ['error' => 'Username already taken']);
+}
+
+$stmt = $pdo->prepare('SELECT id FROM users WHERE email = ?');
+$stmt->execute([$email]);
+if ($stmt->fetch()) {
+    json_out(409, ['error' => 'An account with that email already exists']);
 }
 
 $hash = password_hash($password, PASSWORD_BCRYPT);
-$stmt = $pdo->prepare('INSERT INTO users (username, password_hash) VALUES (?, ?)');
-$stmt->execute([$username, $hash]);
+$stmt = $pdo->prepare('INSERT INTO users (username, email, password_hash, email_verified) VALUES (?, ?, ?, 0)');
+$stmt->execute([$username, $email, $hash]);
+$userId = (int) $pdo->lastInsertId();
 
-session_regenerate_id(true);
-$_SESSION['user_id'] = (int) $pdo->lastInsertId();
-$_SESSION['username'] = $username;
+// Send the confirmation email. If it fails, roll the account back so the
+// username/email stay free and the user can retry.
+try {
+    $token = create_email_token($pdo, $userId, 'verify', 24 * 3600);
+    $link = app_base_url() . '/auth/verify.php?token=' . urlencode($token);
+    send_verification_email($email, $username, $link);
+} catch (Throwable $e) {
+    $pdo->prepare('DELETE FROM users WHERE id = ?')->execute([$userId]);
+    error_log('Registration email failed: ' . $e->getMessage());
+    json_out(500, ['error' => 'Could not send the confirmation email. Please try again later.']);
+}
 
-http_response_code(201);
-echo json_encode(['username' => $username]);
+// Do not log the user in — login is blocked until they confirm their email.
+json_out(201, [
+    'pendingVerification' => true,
+    'email' => $email,
+    'message' => 'Check your email to confirm your account.',
+]);
