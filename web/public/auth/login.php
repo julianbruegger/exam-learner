@@ -1,42 +1,37 @@
 <?php
-require_once '/home/ataciden/auth_config.php';
-session_set_cookie_params(['httponly' => true, 'samesite' => 'Lax', 'secure' => true]);
-session_start();
-header('Content-Type: application/json');
-header('Cache-Control: no-store');
+require_once __DIR__ . '/_common.php';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    http_response_code(405);
-    exit(json_encode(['error' => 'Method not allowed']));
-}
+start_secure_session();
+json_headers();
+require_post();
 
-$data = json_decode(file_get_contents('php://input'), true);
+$data = read_json_body();
 $username = trim($data['username'] ?? '');
 $password = $data['password'] ?? '';
 
 if (!$username || !$password) {
-    http_response_code(400);
-    exit(json_encode(['error' => 'Username and password required']));
+    json_out(400, ['error' => 'Username and password required']);
 }
 
 try {
-    $pdo = new PDO(
-        "mysql:host={$DB_HOST};dbname={$DB_NAME};charset=utf8mb4",
-        $DB_USER, $DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-    );
+    $pdo = db();
 } catch (PDOException $e) {
-    http_response_code(500);
-    exit(json_encode(['error' => 'Database error']));
+    json_out(500, ['error' => 'Database error']);
 }
 
-$stmt = $pdo->prepare('SELECT id, username, password_hash FROM users WHERE username = ?');
+$stmt = $pdo->prepare('SELECT id, username, password_hash, email_verified FROM users WHERE username = ?');
 $stmt->execute([$username]);
 $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$user || !password_verify($password, $user['password_hash'])) {
-    http_response_code(401);
-    exit(json_encode(['error' => 'Invalid username or password']));
+    json_out(401, ['error' => 'Invalid username or password']);
+}
+
+if (!(int) $user['email_verified']) {
+    json_out(403, [
+        'error' => 'Please confirm your email address before signing in.',
+        'unverified' => true,
+    ]);
 }
 
 session_regenerate_id(true);
