@@ -160,7 +160,7 @@ export default function ExamMode({ questions, examCode, examLabel }: Props) {
                 key={letter}
                 onClick={() => selectAnswer(letter)}
                 className={`w-full text-left px-4 py-3.5 flex gap-3 items-start border transition-colors ${
-                  isSel ? 'bg-[#161616] border-accent' : 'bg-bg border-[#1E1E1E]'
+                  isSel ? 'bg-accent/[0.08] border-accent' : 'bg-bg border-line2'
                 }`}
               >
                 <span className="font-mono text-xs text-dim shrink-0 min-w-[18px] leading-none">{letter}</span>
@@ -469,12 +469,12 @@ function ReviewScreen({
           {Object.entries(q.options).map(([letter, text]) => {
             const isCor = letter === q.most_voted
             const isWrong = letter === a.selected && !isCorrect
-            let bg = 'bg-bg', bc = 'border-[#111]', col = 'text-dimmer'
+            let bg = 'bg-bg', bc = 'border-line', col = 'text-dimmer'
             let badge = ''
             if (isCor) {
               bg = 'bg-ok/[0.07]'; bc = 'border-ok'; col = 'text-ink'; badge = '✓'
             } else if (isWrong) {
-              bg = 'bg-bad/[0.07]'; bc = 'border-bad'; col = 'text-[#b87070]'; badge = '✗ yours'
+              bg = 'bg-bad/[0.07]'; bc = 'border-bad'; col = 'text-bad'; badge = '✗ yours'
             }
             return (
               <div key={letter} className={`px-4 py-3.5 flex gap-3 items-start border ${bg} ${bc} ${col}`}>

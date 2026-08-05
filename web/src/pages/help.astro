@@ -2,21 +2,25 @@
 import Layout from '../layouts/Layout.astro'
 ---
 <Layout title="Help">
-  <div class="space-y-10">
+  <div class="py-7 pb-20 space-y-10">
     <header class="space-y-2">
-      <h1 class="text-2xl font-bold text-gray-900">Help &amp; Guide</h1>
-      <p class="text-sm text-gray-500">
+      <h1 class="font-sans text-[clamp(40px,11vw,56px)] font-black uppercase leading-[1.0] tracking-tighter">
+        Help
+      </h1>
+      <p class="text-[13px] text-muted leading-relaxed">
         How the Study Portal works — the study modes, the community answers, the
         Disputed flag, and everything else you'll see while practicing.
       </p>
     </header>
 
+    <div class="h-px bg-line" />
+
     <!-- Where the questions come from -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-gray-900">Where the questions come from</h2>
-      <p class="text-sm text-gray-600 leading-relaxed">
+      <h2 class="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">Where the questions come from</h2>
+      <p class="text-[13px] text-muted leading-relaxed">
         Questions are scraped from public ExamTopics discussion pages. The
-        &ldquo;correct&rdquo; answer shown is the <strong>community answer</strong> — the
+        &ldquo;correct&rdquo; answer shown is the <strong class="text-ink font-semibold">community answer</strong> — the
         option most voted for by users in the discussion, not an official answer key.
         Treat it as a strong hint, not gospel: read the discussion and the Disputed
         flag before trusting it.
@@ -25,37 +29,37 @@ import Layout from '../layouts/Layout.astro'
 
     <!-- Study modes -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-gray-900">Study modes</h2>
+      <h2 class="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">Study modes</h2>
       <div class="grid gap-3 sm:grid-cols-2">
-        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-          <h3 class="font-semibold text-sm text-gray-900">📋 Questions</h3>
-          <p class="text-xs text-gray-600 leading-relaxed">
+        <div class="border border-line p-4 space-y-1.5">
+          <h3 class="font-mono text-[11px] font-semibold text-ink tracking-wide">📋 Questions</h3>
+          <p class="text-[12px] text-muted leading-relaxed">
             Browse the full question bank. Search by keyword, filter by topic or by
             status, and reveal the community answer for each. Best for reviewing at
             your own pace.
           </p>
         </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-          <h3 class="font-semibold text-sm text-gray-900">✏️ Quiz</h3>
-          <p class="text-xs text-gray-600 leading-relaxed">
+        <div class="border border-line p-4 space-y-1.5">
+          <h3 class="font-mono text-[11px] font-semibold text-ink tracking-wide">✏️ Quiz</h3>
+          <p class="text-[12px] text-muted leading-relaxed">
             One question at a time. Pick an answer, then reveal it to see if you
             matched the community answer. Your result (correct / incorrect) is saved
             to your progress automatically.
           </p>
         </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-          <h3 class="font-semibold text-sm text-gray-900">🃏 Flashcards</h3>
-          <p class="text-xs text-gray-600 leading-relaxed">
+        <div class="border border-line p-4 space-y-1.5">
+          <h3 class="font-mono text-[11px] font-semibold text-ink tracking-wide">🃏 Flashcards</h3>
+          <p class="text-[12px] text-muted leading-relaxed">
             Tap a card to flip between the question and the answer plus discussion.
             Great for quick, low-pressure repetition.
           </p>
         </div>
-        <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-1">
-          <h3 class="font-semibold text-sm text-gray-900">🎓 Exam</h3>
-          <p class="text-xs text-gray-600 leading-relaxed">
+        <div class="border border-line p-4 space-y-1.5">
+          <h3 class="font-mono text-[11px] font-semibold text-ink tracking-wide">🎓 Exam</h3>
+          <p class="text-[12px] text-muted leading-relaxed">
             A mock exam: a random mix of questions (count and topic configurable).
             Answers stay hidden until you submit, then you get a score. Passing is
-            <strong>70%</strong>. Navigate freely and flag questions to revisit.
+            <strong class="text-ink font-semibold">70%</strong>. Navigate freely and flag questions to revisit.
           </p>
         </div>
       </div>
@@ -63,17 +67,17 @@ import Layout from '../layouts/Layout.astro'
 
     <!-- The Disputed flag -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-gray-900">The Disputed flag</h2>
-      <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
-        <p class="text-sm text-gray-600 leading-relaxed">
-          <span class="inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold bg-orange-100 text-orange-700 rounded-full border border-orange-300">⚠ Disputed</span>
+      <h2 class="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">The Disputed flag</h2>
+      <div class="border border-line p-4 space-y-3">
+        <p class="text-[13px] text-muted leading-relaxed">
+          <span class="font-mono text-[9px] tracking-[0.1em] uppercase text-accent border border-accent/50 px-2 py-0.5">⚠ Disputed</span>
           means the community doesn't clearly agree on the answer, so double-check it
           against the discussion and official docs. A question is marked Disputed when
           <em>either</em> of these is true:
         </p>
-        <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+        <ul class="list-disc list-inside text-[13px] text-muted leading-relaxed space-y-1">
           <li>
-            The top-voted answer has <strong>less than 65%</strong> of the votes
+            The top-voted answer has <strong class="text-ink font-semibold">less than 65%</strong> of the votes
             (i.e. the vote is split across options).
           </li>
           <li>
@@ -87,30 +91,29 @@ import Layout from '../layouts/Layout.astro'
 
     <!-- Statuses & progress -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-gray-900">Statuses &amp; progress</h2>
-      <p class="text-sm text-gray-600 leading-relaxed">
+      <h2 class="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">Statuses &amp; progress</h2>
+      <p class="text-[13px] text-muted leading-relaxed">
         Every question has a status. Your progress and stats (per exam) update as you
-        study and are stored <strong>locally in your browser</strong> — nothing is sent
-        to a server, and clearing your browser data resets it.
+        study and are synced to your account, so they follow you across devices.
       </p>
       <div class="flex flex-wrap gap-2">
-        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-green-100 text-green-700 border-green-300">correct</span>
-        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-red-100 text-red-700 border-red-300">incorrect</span>
-        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-yellow-100 text-yellow-700 border-yellow-300">flagged</span>
-        <span class="inline-flex items-center px-2 py-0.5 text-xs font-semibold rounded-full border bg-gray-100 text-gray-600 border-gray-300">unseen</span>
+        <span class="font-mono text-[9px] tracking-[0.1em] uppercase text-ok border border-ok/40 px-2 py-1">correct</span>
+        <span class="font-mono text-[9px] tracking-[0.1em] uppercase text-bad border border-bad/40 px-2 py-1">incorrect</span>
+        <span class="font-mono text-[9px] tracking-[0.1em] uppercase text-accent border border-accent/40 px-2 py-1">flagged</span>
+        <span class="font-mono text-[9px] tracking-[0.1em] uppercase text-muted border border-line2 px-2 py-1">unseen</span>
       </div>
-      <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
-        <li><strong>correct / incorrect</strong> — set automatically when you answer in Quiz mode.</li>
-        <li><strong>flagged</strong> — set manually with the 🚩 button to mark a question to revisit later. Filter by it in the Questions list.</li>
-        <li><strong>unseen</strong> — you haven't answered it yet.</li>
+      <ul class="list-disc list-inside text-[13px] text-muted leading-relaxed space-y-1">
+        <li><strong class="text-ink font-semibold">correct / incorrect</strong> — set automatically when you answer in Quiz mode.</li>
+        <li><strong class="text-ink font-semibold">flagged</strong> — set manually with the Flag button to mark a question to revisit later. Filter by it in the Questions list.</li>
+        <li><strong class="text-ink font-semibold">unseen</strong> — you haven't answered it yet.</li>
       </ul>
     </section>
 
     <!-- Visual questions & images -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-gray-900">Visual questions &amp; exhibits</h2>
-      <p class="text-sm text-gray-600 leading-relaxed">
-        Some questions are <strong>HOTSPOT</strong> or <strong>drag-and-drop</strong>
+      <h2 class="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">Visual questions &amp; exhibits</h2>
+      <p class="text-[13px] text-muted leading-relaxed">
+        Some questions are <strong class="text-ink font-semibold">HOTSPOT</strong> or <strong class="text-ink font-semibold">drag-and-drop</strong>
         types that have no multiple-choice options. These are labelled
         &ldquo;Visual / drag-and-drop question&rdquo;. Where the original question or
         answer includes an image (a diagram, a Hot Area, an exhibit), it's shown
@@ -121,18 +124,19 @@ import Layout from '../layouts/Layout.astro'
 
     <!-- Other features -->
     <section class="space-y-3">
-      <h2 class="text-lg font-semibold text-gray-900">Other things you'll see</h2>
-      <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
-        <li><strong>Community votes</strong> — the tally of how many users voted for each option, used to pick the community answer.</li>
-        <li><strong>Discussion</strong> — the most relevant community comments for a question, so you can see the reasoning (and the arguments behind a Disputed flag).</li>
-        <li><strong>Search &amp; filters</strong> (Questions list) — filter by topic, by status, or search the question text.</li>
-        <li><strong>Try without login</strong> — enter as a guest from the login screen without an account. All study data is in your browser, so guest mode is fully functional.</li>
-        <li><strong>🔒 Lock</strong> — signs you out and returns to the login screen.</li>
+      <h2 class="font-mono text-[10px] tracking-[0.15em] uppercase text-dim">Other things you'll see</h2>
+      <ul class="list-disc list-inside text-[13px] text-muted leading-relaxed space-y-1">
+        <li><strong class="text-ink font-semibold">Community votes</strong> — the tally of how many users voted for each option, used to pick the community answer.</li>
+        <li><strong class="text-ink font-semibold">Discussion</strong> — the most relevant community comments for a question, so you can see the reasoning (and the arguments behind a Disputed flag).</li>
+        <li><strong class="text-ink font-semibold">Search &amp; filters</strong> (Questions list) — filter by topic, by status, or search the question text.</li>
+        <li><strong class="text-ink font-semibold">Try without login</strong> — enter as a guest from the login screen without an account.</li>
+        <li><strong class="text-ink font-semibold">Theme toggle</strong> — the button in the bottom-right corner switches between dark and light mode. Your choice is remembered.</li>
+        <li><strong class="text-ink font-semibold">Lock</strong> — signs you out and returns to the login screen.</li>
       </ul>
     </section>
 
-    <div class="pt-4 border-t border-gray-100">
-      <a href="/" class="text-sm text-blue-600 hover:underline">← Back to exams</a>
+    <div class="pt-4 border-t border-line">
+      <a href="/" class="font-mono text-[10px] tracking-[0.15em] uppercase text-accent hover:opacity-80 transition-opacity">← Back to exams</a>
     </div>
   </div>
 </Layout>

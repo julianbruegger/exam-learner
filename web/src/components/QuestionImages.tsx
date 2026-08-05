@@ -13,7 +13,7 @@ export default function QuestionImages({ images }: Props) {
             src={src}
             alt="Question exhibit"
             loading="lazy"
-            className="max-w-full h-auto rounded-lg border border-gray-200 bg-white"
+            className="max-w-full h-auto rounded-lg border border-line2 bg-white"
           />
         </a>
       ))}
