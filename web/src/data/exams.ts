@@ -36,4 +36,10 @@ export const EXAMS: ExamMeta[] = [
     name: 'Citrix Virtual Apps and Desktops 7 Advanced Administration',
     provider: 'citrix',
   },
+  {
+    code: 'az-900',
+    label: 'AZ-900',
+    name: 'Microsoft Azure Fundamentals',
+    provider: 'microsoft',
+  },
 ]
