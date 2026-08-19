@@ -29,6 +29,9 @@ CREATE TABLE IF NOT EXISTS progress (
   exam_code     VARCHAR(50)  NOT NULL,
   question_url  VARCHAR(255) NOT NULL,
   status        ENUM('unseen', 'correct', 'incorrect', 'flagged') NOT NULL DEFAULT 'unseen',
+  -- Grade that was in effect before the question was flagged, so unflagging can
+  -- restore 'correct'/'incorrect' faithfully instead of guessing.
+  pre_flag_status ENUM('unseen', 'correct', 'incorrect') NOT NULL DEFAULT 'unseen',
   last_answer   VARCHAR(20)  NOT NULL DEFAULT '',
   attempts      INT          NOT NULL DEFAULT 0,
   updated_at    TIMESTAMP    DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
