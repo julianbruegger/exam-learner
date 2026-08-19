@@ -24,6 +24,11 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
   const [progress, setProgress] = useState<ProgressStore>({})
   const progressRef = useRef<ProgressStore>({})
   const [progressLoaded, setProgressLoaded] = useState(false)
+  // A ?start=<index into questions> deep-link (from the question list) that
+  // should open at that question instead of the first one. Held until the queue
+  // is built and progress has loaded, then cleared so later filter/shuffle
+  // changes start from the top as usual.
+  const pendingStartUrl = useRef<string | null>(null)
 
   const refreshProgress = useCallback(() => {
     fetchProgress(examCode).then(p => {
@@ -38,13 +43,32 @@ export default function QuizMode({ questions, examCode, examLabel, initialFilter
   }, [refreshProgress])
 
   useEffect(() => {
+    const start = new URLSearchParams(window.location.search).get('start')
+    if (start === null) return
+    const i = Number(start)
+    if (Number.isInteger(i) && questions[i]) {
+      pendingStartUrl.current = questions[i].url
+    }
+  }, [questions])
+
+  useEffect(() => {
     const store = progressRef.current
     const filtered =
       filter === 'all'
         ? questions
         : questions.filter(q => (store[q.url]?.status ?? 'unseen') === filter)
-    setQueue(shuffled ? shuffle(filtered) : filtered)
-    setIndex(0)
+    const nextQueue = shuffled ? shuffle(filtered) : filtered
+    setQueue(nextQueue)
+
+    let startIndex = 0
+    if (pendingStartUrl.current) {
+      const found = nextQueue.findIndex(q => q.url === pendingStartUrl.current)
+      if (found >= 0) startIndex = found
+      // Keep the target until progress has loaded so the rebuild that fires when
+      // it arrives doesn't snap back to the first question.
+      if (progressLoaded) pendingStartUrl.current = null
+    }
+    setIndex(startIndex)
     setSelected(null)
     setRevealed(false)
   }, [filter, questions, progressLoaded, shuffled])
