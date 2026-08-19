@@ -16,22 +16,32 @@ if ($exam === '' || $url === '') {
 $pdo = getPdo();
 $pdo->beginTransaction();
 
-$stmt = $pdo->prepare('SELECT status, last_answer, attempts FROM progress WHERE user_id = ? AND exam_code = ? AND question_url = ? FOR UPDATE');
+$stmt = $pdo->prepare('SELECT status, pre_flag_status, last_answer, attempts FROM progress WHERE user_id = ? AND exam_code = ? AND question_url = ? FOR UPDATE');
 $stmt->execute([$userId, $exam, $url]);
 $prev = $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
 
 $prevStatus = $prev['status'] ?? 'unseen';
+$prevPreFlag = $prev['pre_flag_status'] ?? 'unseen';
 $prevAnswer = $prev['last_answer'] ?? '';
 $prevAttempts = (int) ($prev['attempts'] ?? 0);
 
-$newStatus = $prevStatus === 'flagged' ? ($prevAnswer !== '' ? 'correct' : 'unseen') : 'flagged';
+if ($prevStatus === 'flagged') {
+    // Unflag: restore the exact grade the question had when it was flagged
+    // ('unseen'/'correct'/'incorrect'), never a guess based on last_answer.
+    $newStatus = $prevPreFlag;
+    $newPreFlag = 'unseen';
+} else {
+    // Flag: stash the current grade so unflag can put it back.
+    $newStatus = 'flagged';
+    $newPreFlag = $prevStatus;
+}
 
 $stmt = $pdo->prepare('
-    INSERT INTO progress (user_id, exam_code, question_url, status, last_answer, attempts)
-    VALUES (?, ?, ?, ?, ?, ?)
-    ON DUPLICATE KEY UPDATE status = VALUES(status)
+    INSERT INTO progress (user_id, exam_code, question_url, status, pre_flag_status, last_answer, attempts)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+    ON DUPLICATE KEY UPDATE status = VALUES(status), pre_flag_status = VALUES(pre_flag_status)
 ');
-$stmt->execute([$userId, $exam, $url, $newStatus, $prevAnswer, $prevAttempts]);
+$stmt->execute([$userId, $exam, $url, $newStatus, $newPreFlag, $prevAnswer, $prevAttempts]);
 
 $pdo->commit();
 
